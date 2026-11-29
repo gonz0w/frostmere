@@ -1,5 +1,16 @@
 # Frostmere project policy
 
+## Stage-specific guidance
+
+Start with the [method entry](.agent-temper/METHOD.md#start-here) and the owning
+GitHub issue and discussion. Follow the
+[reading paths](.agent-temper/docs/reference/workflow.md#find-the-guidance-for-your-next-step)
+before each step. Use [CONTRIBUTING.md](CONTRIBUTING.md) for existing checks
+and the applicable requirements below. Use [work selection](#work-selection-and-completion)
+before starting or resuming an issue, [integration and delivery](#integration-and-delivery)
+before review or merge, and [artifact retention](#artifact-retention) before generating
+or cleaning output.
+
 ## Purpose and authority
 
 Frostmere is an original, single-player fantasy action RPG: a handcrafted Nordic

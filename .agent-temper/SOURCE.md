@@ -2,12 +2,14 @@
 
 Repository: https://github.com/gonz0w/agent-temper
 
-Revision: `bc4ae7f68ee346b9970f07c7c4bff020120f0278`
+Revision: `35492a5376b48ce1603dc847624104b9af175ec1`
 
-Source: https://github.com/gonz0w/agent-temper/tree/bc4ae7f68ee346b9970f07c7c4bff020120f0278
+Source: https://github.com/gonz0w/agent-temper/tree/35492a5376b48ce1603dc847624104b9af175ec1
 
 Manifest: `SHA256SUMS`. Imported from the committed revision, not working files.
 
 Adoption: https://github.com/gonz0w/frostmere/issues/1
 
 Refresh: https://github.com/gonz0w/frostmere/issues/67
+
+Step-specific guidance adoption: https://github.com/gonz0w/frostmere/issues/71.
