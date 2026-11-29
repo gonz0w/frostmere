@@ -1,6 +1,6 @@
 # Frostmere contributor instructions
 
-Read [PROJECT.md](PROJECT.md), the pinned [method](.agent-temper/METHOD.md),
+Read [project reading route](PROJECT.md#stage-specific-guidance), the pinned [method](.agent-temper/METHOD.md#start-here),
 the selected [GitHub profile](.agent-temper/profiles/github.md), and the issue
 with its comments before edits. GitHub Issues own all live work.
 
