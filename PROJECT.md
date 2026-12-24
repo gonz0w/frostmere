@@ -24,7 +24,7 @@ working conversation become durable through a reviewed policy change. Routine
 implementation choices inside a selected issue are delegated. Unresolved policy
 conflicts stop only the work that depends on them.
 
-Agent Temper pin: `94c09a95c1915c4cf07f81e98971f60e7767a2d2`. See
+Agent Temper pin: `d1c420049e2df5de7eee501d0e09b9e1b84bcdbe`. See
 [provenance](.agent-temper/SOURCE.md). Only the
 [GitHub profile](.agent-temper/profiles/github.md) is selected. No strict-TDD,
 model-routing or other copied profile is implicitly selected. Local policy stays
