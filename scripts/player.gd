@@ -646,7 +646,9 @@ func can_finish(enemy: CharacterBody3D) -> bool:
 	if enemy.adventure.has_method("can_damage_enemy") and not enemy.adventure.can_damage_enemy(enemy.enemy_id): return false
 	var offset := enemy.global_position - global_position
 	if offset.length() > 2.5 or (-global_basis.z).dot(offset.normalized()) < 0.5: return false
-	return get_parent().adventure.line_clear(global_position + Vector3.UP, enemy.global_position + Vector3.UP, self, enemy)
+	# A large capsule may reach through a wall before the ray reaches masonry.
+	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP, enemy.global_position + Vector3.UP, 1)
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty() and get_parent().adventure.line_clear(ray.from, ray.to, self, enemy)
 
 func nearby_finisher() -> CharacterBody3D:
 	if paused or health <= 0 or power_remaining > 0 or finisher_remaining > 0: return null

@@ -120,6 +120,54 @@ func parried() -> void:
 func finisher_surface() -> String:
 	return {"hart":"bark","scarab":"shell","shrike":"crystal"}[species]
 
+func update_execution_pose() -> void:
+	var t := execution_weight()
+	if not execution_locked: return
+	target_ring.hide()
+	match species:
+		"hart": # Buckle at the forelegs, then turn the antlers away.
+			brace(1.13,t)
+			rig.rotation.x = .13*t
+			rig.position.y = -.52*t
+			head.rotation = Vector3(-.52*t,t*t*.78,0)
+		"scarab":
+			brace(.31,t)
+			rig.rotation.x = .32*t
+			head.rotation = Vector3(.56*t,0,0)
+		"shrike":
+			brace(.24,t)
+			rig.position.y = -.44*t
+			rig.rotation.z = .43*t
+			head.rotation = Vector3(-.42*t,0,.27*t)
+	fold_limbs(t)
+
+func fold_limbs(t: float) -> void:
+	for i in range(limbs.size()):
+		var side := -1 if i%2==0 else 1
+		match species:
+			"hart": limbs[i].rotation = Vector3((1.18 if i<2 else -.63)*t,0,0)
+			"scarab":
+				limbs[i].rotation = Vector3(0,side*.89*t,0) if i>=6 else Vector3(0,0,side*.96*t)
+			"shrike": limbs[i].rotation = Vector3(0,-side*.55*t,side*1.16*t)
+
+func defeat_duration() -> float:
+	return float({"hart":.86,"scarab":.45,"shrike":.61}[species])*adventure.world.accessibility.motion_factor()
+
 func _show_corpse() -> void:
 	super._show_corpse()
-	if is_instance_valid(target_ring): target_ring.hide()
+	if not is_instance_valid(head): return # Base loader runs before the animal rig exists.
+	health = 0
+	target_ring.hide()
+	fold_limbs(1)
+	match species:
+		"hart":
+			rig.transform = Transform3D(Basis(Vector3.BACK,1.48),Vector3(1.36,.49,0))
+			head.basis = Basis.from_euler(Vector3(-.68,-.42,0))
+		"scarab":
+			rig.transform = Transform3D(Basis(Vector3.BACK,PI),Vector3.UP*1.29)
+			head.basis = Basis.from_euler(Vector3(.36,0,0))
+		"shrike":
+			rig.transform = Transform3D(Basis(Vector3.BACK,.29),Vector3(.37,-1,0))
+			head.basis = Basis.from_euler(Vector3(-.67,0,.27))
+			for i in range(limbs.size()):
+				limbs[i].basis = Basis.from_euler(Vector3(0,(-1 if i else 1)*1.08,-.29))

@@ -13,6 +13,7 @@ var hurt_time := 0.0
 var stagger_time := 0.0
 var dead := false
 var execution_locked := false
+var interrupted_pose := {}
 var execution_progress := 0.0
 var rig: Node3D
 var label: Label3D
@@ -84,6 +85,21 @@ func set_execution_pose(amount: float) -> void:
 	execution_progress=clampf(amount,0,1)
 	if not dead: update_execution_pose()
 
+# Articulated rigs resume the exact pose they held before an interrupted strike.
+func execution_weight() -> float:
+	if not execution_locked:
+		for joint in interrupted_pose: joint.transform = interrupted_pose[joint]
+		interrupted_pose.clear()
+		return 0
+	if interrupted_pose.is_empty():
+		interrupted_pose = preload("res://scripts/defeat_motion.gd").capture(rig)
+	return smoothstep(0.0, 1.0, execution_progress) * adventure.world.accessibility.motion_factor()
+
+# Brace away from the blade without moving the collision or loot anchor.
+func brace(distance: float, t: float) -> void:
+	var away: Vector3 = (global_position-adventure.world.player.global_position).slide(Vector3.UP)
+	rig.position = interrupted_pose[rig].origin.lerp(global_basis.inverse()*away.normalized()*distance,t)
+
 func update_execution_pose() -> void: pass
 
 func defeat_duration() -> float: return 0.0
@@ -115,6 +131,7 @@ func receive_damage(amount: float, source: Node = null, effect: String = "", ski
 		if source == adventure.world.player and effect == "stamina_on_kill":
 			source.stamina = minf(source.derived.stamina, source.stamina + 18)
 			source.combat_feedback("Melee kill · 18 stamina restored")
+		interrupted_pose.clear()
 		adventure.mark_defeated(enemy_id)
 		_show_corpse()
 		if not initial.is_empty(): preload("res://scripts/defeat_motion.gd").start(self, initial, defeat_duration())
