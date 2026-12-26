@@ -10,9 +10,9 @@ presentation. Restore defaults resets only these preferences, not controls or sa
 - **Opening subtitle size:** 100%, 125% or 150% for the playable opening's text.
 - **High-contrast opening subtitles:** a dark backdrop behind the opening text.
 - **Reduce weapon and fragment motion:** softens melee swings, power-attack hand
-  rolls and finishing hand poses to 15% of their normal displacement and slows cosmetic finisher/ground-slam fragment rotation. Third-person
-  actor animations, camera look, damage, cooldowns and slow-motion timing remain
-  unchanged.
+  rolls and finishing hand poses to 15% of their normal displacement and slows cosmetic finisher/ground-slam fragment rotation. The three new wilderness species and the
+  three expedition guardians also use smaller reactions and settle in 80 ms.
+  Camera look, damage, cooldowns and slow-motion timing remain unchanged.
 - **Reduce cosmetic flashes:** steadies the opening ward's pulsing
   light, dims chain-lightning lines and removes emissive finisher fragments and projectile glow. Attack-warning geometry
   remains visible.

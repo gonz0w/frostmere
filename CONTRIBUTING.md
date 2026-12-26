@@ -137,9 +137,12 @@ not game archives, and does not publish releases or qualify native rendering.
 
 ## Import crash investigation
 
-An intermittent editor-import crash is tracked in
-[#52](https://github.com/gonz0w/frostmere/issues/52). A successful retry does not
-establish a fix. Preserve the original failed run and its diagnostics.
+For [#52](https://github.com/gonz0w/frostmere/issues/52), the pinned editor
+imports assets serially. This can increase clean import time. It leaves game
+threading and the renderer unchanged. The isolation fixture checks the
+setting. The mitigation removes overlapping asset imports. The historical
+exit faults have no confirmed common cause. Preserve the first failing run
+and its diagnostics, even if a later run succeeds.
 
 For a selected investigation, the Source checks manual workflow accepts
 `diagnose_import: true`. It runs three fresh tracked-source imports under GDB

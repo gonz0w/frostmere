@@ -70,3 +70,39 @@ class LaunchTests(unittest.TestCase):
         result = subprocess.run([sys.executable, '-c', source], cwd=play.ROOT, env=env, capture_output=True)
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn('Frostmere QA 雪', result.stdout.decode('utf-8'))
+
+
+class PlaytestTests(unittest.TestCase):
+    def test_three_distinct_qa_dirs_and_stable_resume(self):
+        import playtest
+        config = '[application]\nconfig/name="Frostmere"\n'
+        dirs = set()
+        for route in ('warrior', 'ranger', 'mage'):
+            profile, staged = playtest.configure(config, 'a'*40, route)
+            self.assertTrue(profile.startswith('Frostmere-QA-'))
+            self.assertIn('config/use_custom_user_dir=true', staged)
+            self.assertIn(f'config/custom_user_dir_name="{profile}"', staged)
+            self.assertEqual((profile, staged), playtest.configure(config, 'a'*40, route))
+            dirs.add(profile)
+        self.assertEqual(len(dirs), 3)
+        self.assertNotIn(playtest.configure(config, 'b'*40, 'mage')[0], dirs)
+
+    def test_refuse_ambiguous_qa_profile(self):
+        import playtest
+        for config in ('', '[application]\n[application]', '[application]\nconfig/use_custom_user_dir=false'):
+            with self.assertRaises(ValueError):
+                playtest.configure(config, 'a'*40, 'mage')
+        with self.assertRaises(ValueError):
+            playtest.configure('[application]\n', 'a'*40, '../Frostmere')
+
+    def test_never_launch_after_failed_import_or_probe(self):
+        import playtest
+        for outcomes in [[False], [True, False]]:
+            with tempfile.TemporaryDirectory() as path, \
+                 patch.object(playtest, 'stage', return_value=('a'*40, 'Frostmere-QA-test')), \
+                 patch.object(playtest, 'ROOT', Path(path)), \
+                 patch.object(playtest, 'run_check', side_effect=[{'passed': ok} for ok in outcomes]), \
+                 patch.object(playtest.subprocess, 'call') as launch:
+                with self.assertRaises(ValueError):
+                    playtest.run('engine', 'mage')
+                launch.assert_not_called()

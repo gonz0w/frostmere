@@ -7,6 +7,8 @@ of completed campaign balance or native cross-platform qualification.
 
 ## Playing and contributing
 
+- [Playtest a source candidate](PLAYTEST.md) with separate campaign saves.
+
 - [Adventure and combat](ADVENTURE.md), [characters](CHARACTERS.md),
   [crafting](CRAFTING.md), [skills](SKILLS.md), [shops](SHOPS.md),
   [saving](SAVE_RESUME.md), [music and sounds](AUDIO.md).

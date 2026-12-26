@@ -77,6 +77,24 @@ Run the diagnostic serially, with no other benchmark or test process:
 .tools/Godot.app/Contents/MacOS/Godot --path . --script tools/benchmark_visual_timing.gd -- --capture --report=visual-polish-timing
 ```
 
+For [#24](https://github.com/gonz0w/frostmere/issues/24), add
+`--resolution 1280x800` before `--path` and keep the default shadows and VSync.
+Use a fresh process per report. Both passes have two seconds of warmup, and
+neither clears driver caches. Check both charge counters and the completion
+marker before using a report.
+
+For each interval, read the named columns in `trace_columns`. The three spans
+`pre_draw_ms`, `draw_signals_ms` and `post_draw_ms` measure elapsed time from
+the start of the interval to Godot’s pre-draw signal, between the two draw
+signals, and from post-draw to the next process callback. They sum to
+`wall_ms`. Missing, unordered or multiple signal pairs produce null spans
+and increment `unclassified_intervals`. The first interval starts at the
+measurement boundary. `end_ticks_us` is Godot’s monotonic process clock.
+`focused_at_end` samples the window at the callback. `physics_ticks` counts
+physics steps since the previous boundary. Compare the largest rows in both
+passes with a concurrent profiler trace. Draw signals can include waits.
+They cannot establish GPU cost or the time a frame reached the display.
+
 Optional `--no-shadows` and `--no-vsync` controls are isolated experiments. Use distinct `--report=` names to preserve comparisons. Neither modifies project settings or the normal save. Production shadows and VSync remain unchanged. Full traces go to JSON; console output omits them.
 
 Four development runs are retained in the linked report: instrumented baseline, shadows disabled, VSync disabled, and normal settings after HUD cleanup. The first two preceded the HUD change; the unpaced run already includes it, so that comparison does not isolate VSync alone. The earliest unpaced JSON records the startup VSync value, before the fixture disabled it; the finalized tool switches mode before report creation and records actual mode per sample. See the measured results (local `build/visual-polish-timing-report.md`).
