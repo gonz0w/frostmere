@@ -115,5 +115,8 @@ func shrike() -> void:
 	b.finish(actor.head)
 	for i in range(30):
 		var a := TAU*i/30
-		b.add("window",Vector3(cos(a)*1.3,0,sin(a)*1.3),Vector3(.19,.13,.19))
+		var offset := Vector3(cos(a)*1.3,0,sin(a)*1.3)
+		var size := Vector3(.19,.13,.19)
+		actor.rim_parts.append(Transform3D(Basis.from_scale(size),offset))
+		b.add("window",offset,size)
 	b.finish(actor.target_ring)

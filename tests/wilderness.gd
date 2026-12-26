@@ -7,9 +7,17 @@ func check(ok: bool, label: String) -> void:
 	if ok: print("PASS " + label)
 	else: failures += 1; push_error("FAIL " + label)
 func run() -> void:
+	if DisplayServer.get_name()!="headless":
+		push_error("Wilderness fixture requires headless isolation")
+		quit(1)
+		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build/ci"))
 	var profile := "res://build/ci/wild-%d-%d.json"%[OS.get_process_id(),Time.get_ticks_usec()]
 	var world = load("res://scenes/main.tscn").instantiate(); root.add_child(world)
+	if world.player.character.persist or world.atlas.persist or world.player.migration_status!="isolated":
+		push_error("Live profile in wilderness test")
+		quit(1)
+		return
 	for i in range(6): await physics_frame
 	var w = world.wilderness; var p = world.player; var s = p.character
 	p.set_physics_process(false)
@@ -57,6 +65,22 @@ func run() -> void:
 		check(p.health<hp,"confirmed hit "+actor.title)
 		p.health=p.derived.health
 		actor.global_position=actor.home
+	var bird = w.enemies[17]
+	var bank = preload("res://scripts/refined_riverbank.gd")
+	p.position=Vector3(22,bank.height_at(22,6),6)
+	bird.cooldown=0
+	bird._physics_process(.02)
+	check(bird.windup>0 and bird.target_ring.visible,"sloped bank warning")
+	var clear: bool = bird.rim_parts.size()==30
+	for part in bird.rim_parts:
+		var at: Vector3 = bird.target_ring.to_global(part.origin)
+		clear = clear and at.y-.065>bank.height_at(at.x,at.z)
+	check(clear,"warning above riverbank")
+	var locked: Vector3 = bird.target_ring.global_position
+	p.position.z+=.5
+	bird._physics_process(.08)
+	check(bird.target_ring.global_position==locked,"impact stays locked")
+	bird.cancel_warning()
 	var giant = w.enemies[11]
 	check(giant.maximum_health==420 and giant.get_child(0).shape.height==4.5, "Colossus has giant collision and health")
 	var wolf = w.enemies[0]
@@ -103,6 +127,8 @@ func run() -> void:
 	check(s.save_to(profile) and loaded.load_from(profile) and loaded.wilderness==s.wilderness,"new species reload")
 	check(not loaded.hunt.accepted,"kills do not start hunts")
 	p.set_paused(true); check(not w.loot(), "Menus block harvesting")
-	DirAccess.remove_absolute(profile)
+	if failures==0:
+		DirAccess.remove_absolute(profile)
+		DirAccess.remove_absolute(profile+".bak")
 	world.queue_free(); await process_frame
 	print("WILDERNESS_COMPLETE checks=%d failures=%d" % [checks,failures]); quit(1 if failures else 0)

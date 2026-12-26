@@ -236,4 +236,5 @@ func _show_corpse() -> void:
 			fins[1].basis = Basis.from_euler(Vector3(-.28,0,-.31))
 
 func defeat_duration() -> float:
-	return float({"threshold":.69,"aeralis":.92,"crucible":.54}[adventure.area])*adventure.world.accessibility.motion_factor()
+	if adventure.world.accessibility.reduced_motion: return .08
+	return {"threshold":.69,"aeralis":.92,"crucible":.54}[adventure.area]

@@ -95,7 +95,7 @@ func exercise(e: CharacterBody3D) -> void:
 	if e.has_node("DefeatMotion"):
 		var anim: Node = e.get_node("DefeatMotion")
 		anim.set_process(false)
-		check(anim.duration<.2,"reduced motion")
+		check(anim.duration<.1,"reduced motion")
 		anim._process(.04)
 		var mid := Motion.capture(e.rig)
 		p.set_paused(true)

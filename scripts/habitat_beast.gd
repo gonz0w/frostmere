@@ -8,6 +8,7 @@ var aim := Vector3.ZERO
 var impact := Vector3.ZERO
 var recoil := 0.0
 var target_ring: Node3D
+var rim_parts: Array[Transform3D] = []
 
 func _ready() -> void:
 	stats = preload("res://scripts/habitats.gd").TYPES[species]
@@ -71,8 +72,7 @@ func _physics_process(delta: float) -> void:
 			windup = stats.warning
 			impact = p.position
 			if species=="shrike":
-				target_ring.global_position = Vector3(impact.x,.06+adventure.world.Terrain.height_at(impact.x,impact.z),impact.z)
-				target_ring.show()
+				mark_dive()
 			adventure.world.audio.sfx("block")
 	if movement.length_squared()>.01:
 		rotation.y = atan2(-movement.x,-movement.z)
@@ -84,6 +84,20 @@ func _physics_process(delta: float) -> void:
 	if windup>0:
 		label.text = stats.cue
 		label.modulate = Color("ffd378")
+
+func mark_dive() -> void:
+	# Sample once at lock-on. The refined east bank rises above the base slab.
+	var bank = preload("res://scripts/refined_riverbank.gd")
+	target_ring.global_position = Vector3(impact.x,0,impact.z)
+	var rim: MultiMesh = target_ring.get_child(0).multimesh
+	# Keep the authored offsets on CPU. Headless MultiMesh reads return identity.
+	for i in range(rim_parts.size()):
+		var part := rim_parts[i]
+		var point := impact+part.origin
+		part.origin.y = bank.height_at(point.x,point.z)+.18
+		rim_parts[i] = part
+		rim.set_instance_transform(i,part)
+	target_ring.show()
 
 func pose(walking: bool) -> void:
 	var motion: float = adventure.world.accessibility.motion_factor()
@@ -151,7 +165,8 @@ func fold_limbs(t: float) -> void:
 			"shrike": limbs[i].rotation = Vector3(0,-side*.55*t,side*1.16*t)
 
 func defeat_duration() -> float:
-	return float({"hart":.86,"scarab":.45,"shrike":.61}[species])*adventure.world.accessibility.motion_factor()
+	if adventure.world.accessibility.reduced_motion: return .08
+	return {"hart":.86,"scarab":.45,"shrike":.61}[species]
 
 func _show_corpse() -> void:
 	super._show_corpse()
