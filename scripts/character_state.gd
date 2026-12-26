@@ -1391,6 +1391,7 @@ func valid_wilderness(value: Variant) -> bool:
 	if not value is Dictionary: return false
 	var allowed := []
 	for i in range(13): allowed.append("wild_%d" % i)
+	allowed.append_array(preload("res://scripts/habitats.gd").SITES.keys())
 	for group in ["defeated", "looted"]:
 		if not value.get(group) is Array: return false
 		var seen := []
