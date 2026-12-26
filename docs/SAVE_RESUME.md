@@ -7,6 +7,13 @@ The existing character file now includes an optional session record. Position, a
 See [save-folder migration](SAVE_MIGRATION.md) for Frostmere paths, automatic
 copying from the historical identity, conflicts and interrupted migration recovery.
 
+The optional `expeditions` dictionary stores each accepted assignment's stage
+and opened caches under `threshold`, `aeralis` or `crucible`. Older saves start
+with all three unaccepted and retain their story progress. Leaving during combat
+resets guardian health. Resuming a mid-fight save restores health from the
+session. Defeated guardians remain available to loot on a return visit until the
+relic is collected. Turning it in unlocks the permanent rewards once.
+
 ## Normal play
 
 Start with `Play Frostmere.command`. After the world and actors are built, the game enters the saved area through its normal entry logic and restores the session. Area prerequisites still apply. Every 15 seconds and on character-progress saves, the live session is captured. Escape offers Save adventure and Save and quit. Closing the main window saves before quitting; a failed save keeps the game open.

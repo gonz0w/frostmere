@@ -419,7 +419,42 @@ func in_realm() -> bool:
 	return is_instance_valid(player.get_parent().realms) and player.get_parent().realms.inside
 
 func _realm_point(x: float, z: float) -> Vector2:
-	return map_to_screen(Vector2(550 + x * 20, 100 + (z + 42) * 12))
+	return map_to_screen(Vector2(550 + x * 20, 75 + (z + 42) * 7.4))
+
+func _expedition_point(at: Vector3) -> Vector2:
+	return _threshold_point(at) if in_threshold() else _realm_point(at.x,at.z)
+
+func _draw_expedition() -> void:
+	var q: Node3D = player.get_parent().local_expedition()
+	if not q: return
+	if in_threshold():
+		var start := _threshold_point(Vector3(20,0,-40))
+		draw_rect(Rect2(start,_threshold_point(Vector3(44,0,6))-start),Color("425b61"))
+		for z in [2,-35]:
+			draw_circle(_threshold_point(Vector3(20,0,z)),4,INK)
+	else:
+		var side := -1 if q.area=="aeralis" else 1
+		var last := _realm_point(side*6,20)
+		for center in [Vector3(side*6,0,37),Vector3(-side*17,0,37),Vector3(-side*17,0,64)]:
+			var point := _expedition_point(center)
+			draw_line(last,point,GOLD,4)
+			var radius := 10 if center.z==64 else 7
+			var corner := _realm_point(center.x-radius,center.z-radius)
+			draw_rect(Rect2(corner,(point-corner)*2),Color("536179" if side<0 else "79483a"))
+			last = point
+	var goal: String = q.target()
+	for key in q.spec.points:
+		if key=="keeper" and in_threshold():
+			if goal=="keeper": draw_arc(_expedition_point(q.spec.points[key]),9,0,TAU,32,GOLD,2)
+			continue
+		if key=="boss" and goal!="boss": continue
+		if key=="first" and q.stage()>1 or key=="second" and q.stage()>2: continue
+		if key.begins_with("cache") and key in q.state.expeditions.get(q.area,{}).get("caches",[]): continue
+		var point := _expedition_point(q.spec.points[key])
+		draw_circle(point,4,Color(q.spec.color))
+		if key==goal:
+			draw_arc(point,9,0,TAU,32,GOLD,2)
+			_label(point+Vector2(0,-14), q.spec.keeper if key=="keeper" else q.spec.boss if key=="boss" else q.spec.control.capitalize(), GOLD,13,true)
 
 func _draw_realm() -> void:
 	var realm: Node3D = player.get_parent().realms
@@ -436,6 +471,7 @@ func _draw_realm() -> void:
 	_label(_realm_point(0, 19), "RETURN GATE", GOLD, 13, true)
 	_label(_realm_point(-6, 15), "ATTUNE", INK, 11, true)
 	_label(_realm_point(7, 10), "CRAFT", INK, 11, true)
+	_draw_expedition()
 	var pos: Vector3 = player.position - realm.vector(realm.definitions[realm.current].origin)
 	draw_circle(_realm_point(pos.x, pos.z), 6, Color("80e4df"))
 	_label(Vector2(18, 27), realm.definitions[realm.current].name, INK, 16)
@@ -593,15 +629,17 @@ func _draw_convergence() -> void:
 func in_threshold() -> bool:
 	return is_instance_valid(player.get_parent().threshold) and player.get_parent().threshold.inside
 func _threshold_point(p: Vector3) -> Vector2:
-	return map_to_screen(Vector2(550+p.x*14,100+(p.z+78)*6))
+	return map_to_screen(Vector2(420+p.x*13,100+(p.z+78)*6))
 func _draw_threshold() -> void:
 	var chapter: Node3D=player.get_parent().threshold
 	var a:=_threshold_point(Vector3(-20,0,-83)); var b:=_threshold_point(Vector3(20,0,43)); draw_rect(Rect2(a,b-a),Color("3e5365"))
 	for z in [8,-43]: draw_line(_threshold_point(Vector3(-20,0,z)),_threshold_point(Vector3(20,0,z)),Color("92c9d4"),2)
+	_draw_expedition()
 	for id: String in chapter.NODES:
 		var p:=_threshold_point(chapter.NODES[id]); draw_circle(p,4,GOLD)
 		var offset:=Vector2(8,-8)
 		if id=="keeper": offset=Vector2(-105,-8)
+		if id in ["cargo","air"]: offset=Vector2(-135,-8)
 		if id=="forge": offset=Vector2(-50,20)
 		if id=="enchant": offset=Vector2(8,32)
 		if id=="locker": offset=Vector2(-110,20)

@@ -70,10 +70,10 @@ func _build() -> void:
 		b.add("wood",ORIGIN+Vector3(x,0.45,-66),Vector3(1.3,0.9,1.2))
 		world._solid(ORIGIN+Vector3(x,0.45,-66),Vector3(1.3,0.9,1.2),"wood")
 		b.add("iron",ORIGIN+Vector3(x,0.6,-66),Vector3(1.35,0.12,1.25))
-	for z in [-58, -66]:
-		for x in [-8, 8]:
-			world._solid(ORIGIN + Vector3(x, 1, z), Vector3(1, 2, 7))
-			b.add("stone_dark", ORIGIN + Vector3(x, 1, z), Vector3(1, 2, 7))
+	for x in [-8, 8]:
+		var center := ORIGIN + Vector3(x, 1, -62)
+		world._solid(center, Vector3(1, 2, 15))
+		b.add("stone_dark", center, Vector3(1, 2, 15))
 	for id: String in NODES:
 		var p: Vector3 = ORIGIN + NODES[id]
 		if id!="travelers": _sign(p + Vector3.UP * 1.9, NAMES[id])

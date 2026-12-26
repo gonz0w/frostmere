@@ -2587,6 +2587,35 @@
       "output": "netmender_ring",
       "amount": 1,
       "xp": 6
+    },
+    {
+      "id": "craft_coilbreaker",
+      "name": "Forge Coilbreaker",
+      "station": "forge",
+      "unlock": "coilbreaker",
+      "cost": {
+        "station_alloy": 6,
+        "navigation_cell": 3,
+        "steel_ingot": 2
+      },
+      "output_kind": "gear",
+      "output": "coilbreaker",
+      "amount": 1,
+      "xp": 6
+    },
+    {
+      "id": "craft_cinderburst",
+      "name": "Forge Cinderburst",
+      "station": "forge",
+      "unlock": "cinderburst",
+      "cost": {
+        "cinder_alloy": 6,
+        "soul_ember": 3
+      },
+      "output_kind": "gear",
+      "output": "cinderburst",
+      "amount": 1,
+      "xp": 6
     }
   ],
   "consumables": [
@@ -2745,6 +2774,48 @@
         "rune_dust": 3,
         "crystal": 2
       }
+    },
+    {
+      "id": "pressure_seal",
+      "name": "Pressure-Seal",
+      "bonuses": {
+        "endurance": 3,
+        "willpower": 1
+      },
+      "cost": {
+        "station_alloy": 2,
+        "navigation_cell": 1,
+        "rune_dust": 2
+      },
+      "description": "Endurance +3, Willpower +1"
+    },
+    {
+      "id": "skyglass_ward",
+      "name": "Skyglass Ward",
+      "bonuses": {
+        "endurance": 2,
+        "intellect": 2
+      },
+      "cost": {
+        "aether_shard": 3,
+        "star_alloy": 1,
+        "rune_dust": 2
+      },
+      "description": "Endurance +2, Intellect +2"
+    },
+    {
+      "id": "soulbound_temper",
+      "name": "Soulbound Temper",
+      "bonuses": {
+        "strength": 2,
+        "agility": 2
+      },
+      "cost": {
+        "soul_ember": 3,
+        "cinder_alloy": 1,
+        "rune_dust": 2
+      },
+      "description": "Strength +2, Agility +2"
     }
   ],
   "gems": [

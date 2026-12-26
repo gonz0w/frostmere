@@ -35,7 +35,7 @@ func frames(count: int = 2) -> void:
 
 func run() -> void:
 	var atlas := State.new()
-	check(atlas.regions.size() == 8 and atlas.locations.size() == 16 and atlas.factions.size() == 7 and atlas.quests.size() == 51, "World catalog has eight regions, sixteen locations, seven factions and fifty-one quests")
+	check(atlas.regions.size() == 8 and atlas.locations.size() == 16 and atlas.factions.size() == 7 and atlas.quests.size() == 54, "World catalog has eight regions, sixteen locations, seven factions and fifty-four quests")
 	var references := true
 	var geography := true
 	for location: Dictionary in atlas.data.locations:
@@ -100,7 +100,7 @@ func run() -> void:
 	player._unhandled_input(key)
 	await frames()
 	check(menu.visible and player.paused and not world.hud.pause_panel.visible, "M opens map and pauses without pause overlay")
-	check(menu.quest_list.item_count == 51, "Quest journal displays the full outline")
+	check(menu.quest_list.item_count == 54, "Quest journal displays the full outline")
 	menu.quest_filter.select(1)
 	menu.quest_filter.item_selected.emit(1)
 	check(menu.quest_list.item_count == 13, "Primary-timeline filter shows thirteen chapters")

@@ -1,5 +1,6 @@
 extends SceneTree
 const State=preload("res://scripts/character_state.gd")
+var fixture_dir := "res://build/ci/shore-%d-%d/" % [OS.get_process_id(),Time.get_ticks_usec()]
 var checks:=0
 var failures:=0
 var world: Node3D
@@ -24,6 +25,7 @@ func walk(from: Vector3,to: Vector3) -> bool:
 		p.move_and_slide(); await physics_frame
 	return Vector2(p.position.x-c.ORIGIN.x-to.x,p.position.z-to.z).length()<.8
 func run() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(fixture_dir))
 	world=load("res://scenes/main.tscn").instantiate(); root.add_child(world); await frames()
 	c=world.shore; p=world.player; s=p.character
 	check(not c.enter(),"Coastal chapter requires the atlas")
@@ -84,9 +86,9 @@ func run() -> void:
 	c.close_dialog(); p.set_paused(false); p.position=c.ORIGIN+c.NODES.forge+Vector3(0,.1,1.4); world.interact_nearby()
 	check(p.workshop_open and world.hud.workshop.station()=="forge" and world.hud.workshop.mode=="Forge","Coastal forge opens the restoration interface")
 	world.hud.workshop.close()
-	check(s.save_to("user://shore-ready.json"),"Pre-choice expedition saves")
+	check(s.save_to(fixture_dir+"shore-ready.json"),"Pre-choice expedition saves")
 	for choice in ["harbor","navigation"]:
-		if choice=="navigation": check(s.load_from("user://shore-ready.json"),"Reload the alternate pre-choice branch")
+		if choice=="navigation": check(s.load_from(fixture_dir+"shore-ready.json"),"Reload the alternate pre-choice branch")
 		talk("harbor" if choice=="harbor" else "navigation")
 		check(c.act("choose_"+choice) and not c.act("choose_"+choice),"One permanent core destination: "+choice)
 		check(c.beacon.visible==(choice=="harbor") and c.nav_light.visible==(choice=="navigation"),"Core visibly powers only the chosen destination")
@@ -95,8 +97,8 @@ func run() -> void:
 		check(c.act("reward") and s.gold==gold+150 and "tides" in s.story_completed,"Return report advances the main timeline")
 		check(not c.act("reward"),"Final reward cannot duplicate")
 		check("shore_"+choice in s.blueprints and ("shore_navigation" if choice=="harbor" else "shore_harbor") not in s.blueprints,"Only chosen reward pattern unlocks")
-		check(s.save_to("user://shore-done.json"),"Completed coast saves")
-		var loaded:=State.new(); check(loaded.load_from("user://shore-done.json") and loaded.shore==s.shore,"Core outcome and restoration progress survive reload")
+		check(s.save_to(fixture_dir+"shore-done.json"),"Completed coast saves")
+		var loaded:=State.new(); check(loaded.load_from(fixture_dir+"shore-done.json") and loaded.shore==s.shore,"Core outcome and restoration progress survive reload")
 	c.close_dialog(); p.set_paused(false)
 	world.hud.world_map.set_view(true); world.hud.world_map._show_quest()
 	check(world.hud.world_map.canvas.in_shore() and world.hud.world_map.quest_action.disabled,"Coast has its own map and quest dossier")
@@ -107,11 +109,11 @@ func run() -> void:
 	for child in world.get_children():
 		if child is WorldEnvironment: check(child.environment==original_environment,"Leaving restores the original world environment")
 	check(not world.realms.can_enter("aeralis") and not world.realms.can_enter("crucible"),"Coastal story does not bypass later realm gates")
-	var data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("user://shore-done.json")); data.shore.choice="both"
-	var f:=FileAccess.open("user://shore-bad.json",FileAccess.WRITE); f.store_string(JSON.stringify(data)); f.close()
-	var loaded:=State.new(); check(not loaded.load_from("user://shore-bad.json"),"Impossible dual-core save is rejected")
-	data.erase("shore"); f=FileAccess.open("user://shore-old.json",FileAccess.WRITE); f.store_string(JSON.stringify(data)); f.close()
-	check(loaded.load_from("user://shore-old.json") and not loaded.shore.accepted,"Older saves gain an untouched coast")
-	for name in ["ready","done","bad","old"]: DirAccess.remove_absolute("user://shore-"+name+".json")
+	var data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(fixture_dir+"shore-done.json")); data.shore.choice="both"
+	var f:=FileAccess.open(fixture_dir+"shore-bad.json",FileAccess.WRITE); f.store_string(JSON.stringify(data)); f.close()
+	var loaded:=State.new(); check(not loaded.load_from(fixture_dir+"shore-bad.json"),"Impossible dual-core save is rejected")
+	data.erase("shore"); f=FileAccess.open(fixture_dir+"shore-old.json",FileAccess.WRITE); f.store_string(JSON.stringify(data)); f.close()
+	check(loaded.load_from(fixture_dir+"shore-old.json") and not loaded.shore.accepted,"Older saves gain an untouched coast")
+	for name in ["ready","done","bad","old"]: DirAccess.remove_absolute(fixture_dir+"shore-"+name+".json")
 	world.queue_free(); await process_frame
 	print("SHORE_COMPLETE checks=%d failures=%d" % [checks,failures]); quit(1 if failures else 0)

@@ -107,7 +107,7 @@ func _build(entry: Dictionary) -> void:
 		for side in [-1, 1]:
 			_box(root, b, "gold" if entry.id == "aeralis" else "iron", Vector3(side * 2.2, 0.65, z), Vector3(0.14, 1.3, 7), true)
 	if entry.id == "aeralis":
-		for pos in [Vector3(-7, 0, 10), Vector3(7, 0, -8), Vector3(-8, 0, -33), Vector3(8, 0, -33)]:
+		for pos in [Vector3(-7, 0, 10), Vector3(7, 0, -8), Vector3(-8.5, .5, -35.2), Vector3(8.5, .5, -35.2)]:
 			_crystal(b, pos, 1.4, "realm_glow")
 			# One core collider supports the base of the layered crystal.
 			_add_collision(root, pos + Vector3.UP * .65, Vector3(1.1, 1.65, 1.1))
@@ -116,6 +116,12 @@ func _build(entry: Dictionary) -> void:
 			for side in [-1, 1]:
 				var x: float = side * 8.5
 				_box(root, b, "realm_stone", Vector3(x, 0.25, z), Vector3(3.4, 0.5, 4), true)
+				preload("res://scripts/tread_ramp.gd").build(root,b,Vector3(x,.5,z+2),
+						Vector3.BACK,1.65,1.55,.52,8,"realm_stone")
+				if z == 9:
+					_add_collision(root,Vector3(x+side*1.45,1.5,z),Vector3(.25,1.1,1.35))
+				if z == -34:
+					_add_collision(root,Vector3(side*7,2.65,-39),Vector3(.65,3.5,.65))
 				for dx in [-1.2, 1.2]:
 					for dz in [-1.5, 1.5]:
 						_box(root, b, "realm_stone", Vector3(x + dx, 2.2, z + dz), Vector3(0.35, 4, 0.35), true)
@@ -153,7 +159,7 @@ func _build(entry: Dictionary) -> void:
 		for side in [-1, 1]: _crystal(b, Vector3(-18 + side * 3.2, 1.8, 8), 0.75, "realm_glow")
 	else:
 		# Lava below the platforms; pipes, crucibles and an iron cathedral skyline.
-		_box(root, b, "realm_glow", Vector3(0, -4, -12), Vector3(80, 0.2, 100))
+		_box(root, b, "realm_glow", Vector3(0, -4, 13), Vector3(120, 0.2, 166))
 		for x in [-18, -14, 14, 18]:
 			for z in [-10, -32]:
 				b.add("coal", Vector3(x, 5, z), Vector3(2.5, 15, 2.5))
@@ -254,6 +260,7 @@ func preview_kit(id: String) -> void:
 	world.player.stamina = world.player.derived.stamina
 func leave() -> void:
 	if not inside: return
+	if world.expeditions.has(current): world.expeditions[current].reset_encounter()
 	atmospheres[current].deactivate()
 	roots[current].hide()
 	world.adventure.clear_projectiles()

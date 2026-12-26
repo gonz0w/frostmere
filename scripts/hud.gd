@@ -333,6 +333,10 @@ func _process(delta: float) -> void:
 	if is_instance_valid(world.session_save):
 		var guidance: String=CampaignGuide.text_for(world)
 		if guidance!="": next_objective=guidance
+	var side: Node3D = world.local_expedition()
+	if side and side.stage()>0 and side.target()!="" and side.on_route():
+		var distance: float = player.position.distance_to(side.to_global(side.spec.points[side.target()]))
+		next_objective = "%s · OPTIONAL · %.0f m\n%s" % [world.atlas.quests[side.spec.id].name,distance,side.objective()]
 	next_vitals += "\n"+world.controls.label("spell")+": " + spell_hint(player.character.active_spell) + " · "+world.controls.label("cycle_spell")+" change"
 	if player.character.item_at("main_hand").get("family", "") == "machine_gun":
 		next_vitals += "\nRounds %d" % player.character.materials.get(player.character.item_at("main_hand").get("ammo_type","hell_round"), 0)

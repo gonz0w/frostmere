@@ -5,8 +5,8 @@ func build(coast: Node3D) -> void:
 	# Continue the existing pier onto land, with a shallow supported approach.
 	for i in range(13):
 		coast.box(Vector3(-4.35+i*.65,.05,26),Vector3(.62,.22,3.4),"wood",true,"wood")
-	for i in range(3):
-		coast.box(Vector3(3.9+i*.3,.025-i*.035,26),Vector3(.32,.16,3.4),"wood",true,"wood")
+	preload("res://scripts/tread_ramp.gd").build(coast.world,coast.world.blocks,
+			origin+Vector3(3.76,.16,26),Vector3.RIGHT,3.4,1.45,.28,7,"wood")
 	# Low side ropes leave the entire center lane and net interaction open.
 	for x in [-7.0,-13.0,-19.0,-24.0]:
 		for z in [24.5,27.5]:

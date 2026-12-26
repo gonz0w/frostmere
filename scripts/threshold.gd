@@ -38,8 +38,15 @@ func _build() -> void:
 	for x in range(-20,20):
 		for z in range(-84,44): box(Vector3(x+.5,.03,z+.5),Vector3(.96,.06,.96),"station_floor" if abs(x)>2 else "iron")
 	for side in [-1,1]:
-		box(Vector3(side*20,4,-20),Vector3(.5,8,128),"station_plate",true)
+		if side<0:
+			box(Vector3(-20,4,-20),Vector3(.5,8,128),"station_plate",true)
+		else:
+			# Two Cold Hold doors, both south of the command shutter.
+			for span in [[-84,-37],[-33,0],[4,44]]:
+				box(Vector3(20,4,(span[0]+span[1])*.5),Vector3(.5,8,span[1]-span[0]),"station_plate",true)
+			for z in [2,-35]: box(Vector3(20,6.5,z),Vector3(.5,3,4),"station_plate",true)
 		for rib in range(26):
+			if side==1 and -82+rib*5 in [-37,3]: continue
 			box(Vector3(side*19.6,4,-82+rib*5),Vector3(.4,8,.35),"iron")
 			box(Vector3(side*18.8,6.8,-82+rib*5),Vector3(.3,.2,2.5),"station_light")
 		for z in [8,-43]:
@@ -77,11 +84,12 @@ func _build() -> void:
 	# Recessed equipment racks, status strips and cable runs break up the hull panels.
 	for side in [-1,1]:
 		for z in [30,19,-7,-20,-34,-53,-67]:
+			if side==1 and z==-34: continue # Keep the north Cold Hold door clear.
 			box(Vector3(side*19.5,2.6,z),Vector3(.3,2.4,3.6),"coal")
 			for strip in range(7): box(Vector3(side*19.25,1.8+strip*.25,z),Vector3(.12,.08,2.8 if strip%3 else 1.6),"station_light" if strip%3 else "station_red")
 		for tube in range(3): box(Vector3(side*(18.8-tube*.25),7.7,-20),Vector3(.15,.15,126),"iron")
 	for x in [-7,7]:
-		box(Vector3(x,1,-75),Vector3(3,2,1.5),"station_plate")
+		box(Vector3(x,1,-75),Vector3(3,2,1.5),"station_plate",true)
 		box(Vector3(x,2.1,-75),Vector3(2.5,.12,1.2),"station_light")
 	for z in [32,16,-4,-24,-50,-70]:
 		var lamp:=OmniLight3D.new(); lamp.position=ORIGIN+Vector3(0,6,z); lamp.light_color=Color("b3d2ed"); lamp.light_energy=.8; lamp.omni_range=24; add_child(lamp)
@@ -123,6 +131,7 @@ func enter() -> bool:
 	world.hud.announce("Beyond the First Threshold","Your return beacon holds. Rook waits in the station airlock."); return true
 func leave() -> void:
 	if not inside: return
+	if world.expeditions.has("threshold"): world.expeditions.threshold.reset_encounter()
 	inside=false; world.adventure.clear_projectiles(); world.player.position=HOME; world.player.velocity=Vector3.ZERO
 	for child in world.get_children():
 		if child is WorldEnvironment and environment_backup!=null: child.environment=environment_backup
@@ -162,6 +171,9 @@ func open_dialog(id: String) -> void:
 	var p: Dictionary=state.threshold
 	if id=="keeper":
 		description.text="ROOK · STATION ENGINEER\n\nYou answered the beacon. A hull-boring broodmother nested in command and severed the security link. The troopers turned on us. Security has never been this efficient at removing staff. The airlock is safe, but the command deck is sealed. Isolate the reactor first, then restart life support. The automated shutters will open.\n\nAn emergency rifle, ammunition, arrows and magicka draughts are in the locker. Keep your own fighting style if you prefer; the fabrication bench can make more. Ammunition, that is. We’re down to one engineer. Defeat the Hullcarver Broodmother — dodge its plasma spit, then strike the exposed green core — and recover the command archive, then carry it home through your return beacon."
+		if p.air and world.expeditions.threshold.target()!="":
+			description.text = "ROOK · STATION ENGINEER\n\nCommand is open. Dodge the broodmother’s plasma, strike the green core and bring the archive home. There’s also a distress loop coming from Cold Hold. I could use a hand. Preferably still attached."
+			_button("The Cold Hold · optional assignment","cold_hold")
 		if not p.accepted: _button("Help restore the station","accept")
 		description.text+="\n\n"+objective()
 	elif id=="locker":
@@ -191,6 +203,10 @@ func act(id: String) -> bool:
 	if not dialog.visible or not inside or not NODES.has(subject) or world.player.position.distance_to(ORIGIN+NODES[subject])>=2.3: return false
 	var p: Dictionary=state.threshold
 	var success:=false
+	if id=="cold_hold" and subject=="keeper" and p.air:
+		close_dialog()
+		world.expeditions.threshold.open_dialog()
+		return true
 	if id=="accept" and subject=="keeper" and not p.accepted: p.accepted=true; success=true
 	elif id=="locker" and subject=="locker" and not p.locker:
 		p.locker=true; state.add_item("station_rifle",1); state.blueprints.append("station"); world.adventure.grant_materials({"station_round":120,"station_alloy":6,"navigation_cell":3,"arrow":36}); state.consumables.magicka_draught=int(state.consumables.get("magicka_draught",0))+2; success=true
@@ -233,7 +249,8 @@ func close_dialog() -> void:
 	dialog.hide(); world.player.dialog_open=false
 func check_fall() -> void:
 	var p: Vector3=world.player.position-ORIGIN
-	if p.y< -8 or absf(p.x)>21 or p.z< -84 or p.z>44: world.player.position=ORIGIN+Vector3(0,.2,40); world.player.velocity=Vector3.ZERO
+	var hold := p.x>=19 and p.x<=44.5 and p.z>=-40.5 and p.z<=6.5
+	if p.y< -8 or (absf(p.x)>21 and not hold) or p.z< -84 or p.z>44: world.player.position=ORIGIN+Vector3(0,.2,40); world.player.velocity=Vector3.ZERO
 func fire(origin: Vector3,direction: Vector3,damage: float,hostile: bool,source: CollisionObject3D,magic: bool) -> void:
 	world.adventure.fire(origin,direction,damage,hostile,source,magic)
 func line_clear(from: Vector3,to: Vector3,source: CollisionObject3D,target_body: CollisionObject3D=null) -> bool:

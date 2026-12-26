@@ -19,6 +19,10 @@ static func blade(v: RefCounted,item: Dictionary) -> void:
 	var theme: String=preload("res://scripts/equipment_identity.gd").style(item)
 	var width: float=.12*({"aether":1.7,"obsidian":1.25,"crystal":1.12,"station":1.3,"stone":1.2}.get(theme,1.0))
 	var id: String=item.get("base_id",item.get("id",""))
+	if id=="coilbreaker":
+		for ring in range(7):
+			v.add("gold",Vector3(0,0,-.33-ring*.057),Vector3(.185,.068,.021))
+			v.add("window",Vector3(0,0,-.36-ring*.057),Vector3(.17,.059,.014))
 	var rows: int=ceili(length/.035)
 	# A dark central fuller and two stepped edge strips give the blade a cross-section.
 	for i in range(rows):

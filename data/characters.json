@@ -2665,6 +2665,45 @@
         "leather": 1
       },
       "rare_temper_material": "crystal"
+    },
+    {
+      "id": "coilbreaker",
+      "name": "Coilbreaker",
+      "slot": "main_hand",
+      "category": "weapon",
+      "family": "greatsword",
+      "material": "steel",
+      "color": "77b3c3",
+      "damage": 34,
+      "weight": 6,
+      "two_handed": true,
+      "scaling": "strength",
+      "bonuses": {
+        "endurance": 2
+      },
+      "description": "A two-handed shear with a cryogenic edge. Forged from Cold Hold pressure coils.",
+      "temper_materials": {
+        "steel_ingot": 1,
+        "station_alloy": 1
+      },
+      "rare_temper_material": "navigation_cell"
+    },
+    {
+      "id": "cinderburst",
+      "name": "Cinderburst",
+      "slot": "main_hand",
+      "category": "weapon",
+      "family": "machine_gun",
+      "material": "cinder",
+      "color": "ac5339",
+      "damage": 17,
+      "weight": 8,
+      "two_handed": true,
+      "scaling": "agility",
+      "bonuses": {},
+      "description": "Slow, heavy automatic fire. One Infernal Round per shot, five shots per second.",
+      "ammo_type": "hell_round",
+      "fire_interval": 0.2
     }
   ]
 }
