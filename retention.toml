@@ -1,0 +1,5 @@
+runner = "tools/run_headless.py"
+keep = 3
+budget_bytes = 536870912
+peak_bytes = 33554432
+reserve_bytes = 1073741824
