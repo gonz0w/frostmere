@@ -118,6 +118,7 @@ func _ready() -> void:
 			b.add("window",Vector3(cos(a)*5.2,.12,sin(a)*5.2),Vector3(.37,.14,.37))
 		b.finish(warning_ring)
 	warning_ring.hide()
+	if dead: _show_corpse()
 
 func in_range() -> bool:
 	return adventure.on_route() and global_position.distance_to(adventure.world.player.global_position)<=RANGE
@@ -189,15 +190,51 @@ func finisher_surface() -> String:
 	return {"threshold":"alien","aeralis":"crystal","crucible":"furnace"}[adventure.area]
 
 func update_execution_pose() -> void:
-	rig.rotation.x = execution_progress*.4
+	var t := execution_weight()
+	if not execution_locked: return
+	warning_ring.hide()
+	charge.hide()
+	brace(1.27,t)
+	match adventure.area:
+		"threshold": # Snap both pincers shut before losing pressure.
+			rig.rotation.x = .21*t
+			jaw.rotation.x = -.85*t
+			fins[0].rotation = Vector3(.37*t,-.58*t,0)
+			fins[1].rotation = Vector3(.37*t,.58*t,0)
+		"aeralis":
+			rig.rotation.z = .41*t
+			jaw.rotation.x = .38*t
+			fins[0].rotation.z = -1.15*t
+			fins[1].rotation.z = .46*t
+		"crucible": # Jam the intake and lift one piston after the other.
+			rig.rotation.x = .17*t
+			jaw.rotation.z = 1.34*t
+			fins[0].rotation.x = .87*t
+			fins[1].rotation.x = .87*t*t
 
 func _show_corpse() -> void:
 	super._show_corpse()
+	if not is_instance_valid(charge): return
+	health = 0
 	warning_ring.hide()
 	charge.hide()
-	rig.rotation = Vector3.ZERO
-	rig.scale.y = .24
-	for fin in fins: fin.rotation.z = 0
+	match adventure.area:
+		"threshold":
+			rig.transform = Transform3D(Basis.from_scale(Vector3(1,.51,1)),Vector3.ZERO)
+			jaw.basis = Basis.from_euler(Vector3(-.94,0,0))
+			fins[0].basis = Basis.from_euler(Vector3(-.18,.52,0))
+			fins[1].basis = Basis.from_euler(Vector3(-.23,-.37,0))
+		"aeralis":
+			rig.transform = Transform3D(Basis(Vector3.BACK,.07),Vector3.DOWN*1.04)
+			jaw.basis = Basis.from_euler(Vector3(-.34,0,0))
+			fins[0].basis = Basis.from_euler(Vector3(0,.42,-.38))
+			fins[1].basis = Basis.from_euler(Vector3(0,-.26,-.12))
+		"crucible":
+			rig.transform = Transform3D(Basis(Vector3.RIGHT,-.13).scaled(Vector3(1,.62,1)),Vector3.ZERO)
+			jaw.basis = Basis.from_euler(Vector3(-.3,0,1.89))
+			fins[0].basis = Basis.from_euler(Vector3(-.23,0,.22))
+			fins[1].basis = Basis.from_euler(Vector3(-.28,0,-.31))
 
 func defeat_duration() -> float:
-	return .65*adventure.world.accessibility.motion_factor()
+	if adventure.world.accessibility.reduced_motion: return .08
+	return {"threshold":.69,"aeralis":.92,"crucible":.54}[adventure.area]

@@ -65,9 +65,9 @@ def run_check(name, command, log, timeout, marker=None, *, capture_limit=None):
 
 
 GROUPS = {
-    'combat': ['combat', 'power_timing', 'finisher_moves', 'monster_effects', 'crafting'],
+    'combat': ['combat', 'power_timing', 'finisher_moves', 'monster_effects', 'crafting', 'wilderness', 'field_executions'],
     'chapters': ['threshold', 'realms', 'winter', 'seal', 'ending', 'campaign_guide',
-                 'bridge_collision', 'level_collision', 'regional_routes', 'expeditions'],
+                 'bridge_collision', 'level_collision', 'regional_routes', 'expeditions', 'overlooks'],
 }
 
 

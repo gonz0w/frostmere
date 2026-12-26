@@ -419,7 +419,7 @@ func in_realm() -> bool:
 	return is_instance_valid(player.get_parent().realms) and player.get_parent().realms.inside
 
 func _realm_point(x: float, z: float) -> Vector2:
-	return map_to_screen(Vector2(550 + x * 20, 75 + (z + 42) * 7.4))
+	return map_to_screen(Vector2(550 + x * 12, 75 + (z + 42) * 7.4))
 
 func _expedition_point(at: Vector3) -> Vector2:
 	return _threshold_point(at) if in_threshold() else _realm_point(at.x,at.z)
@@ -442,6 +442,12 @@ func _draw_expedition() -> void:
 			var corner := _realm_point(center.x-radius,center.z-radius)
 			draw_rect(Rect2(corner,(point-corner)*2),Color("536179" if side<0 else "79483a"))
 			last = point
+	var direction := -1 if q.area=="crucible" else 1
+	var foot := Vector3(44,0,-11) if in_threshold() else Vector3(direction*24,0,37)
+	var center_room := foot+Vector3.RIGHT*direction*11
+	draw_line(_expedition_point(foot),_expedition_point(center_room),GOLD,4)
+	var corner_room := _expedition_point(center_room-Vector3(5,0,5))
+	draw_rect(Rect2(corner_room,(_expedition_point(center_room)-corner_room)*2),Color("668584"))
 	var goal: String = q.target()
 	for key in q.spec.points:
 		if key=="keeper" and in_threshold():
@@ -629,7 +635,7 @@ func _draw_convergence() -> void:
 func in_threshold() -> bool:
 	return is_instance_valid(player.get_parent().threshold) and player.get_parent().threshold.inside
 func _threshold_point(p: Vector3) -> Vector2:
-	return map_to_screen(Vector2(420+p.x*13,100+(p.z+78)*6))
+	return map_to_screen(Vector2(365+p.x*11,100+(p.z+78)*6))
 func _draw_threshold() -> void:
 	var chapter: Node3D=player.get_parent().threshold
 	var a:=_threshold_point(Vector3(-20,0,-83)); var b:=_threshold_point(Vector3(20,0,43)); draw_rect(Rect2(a,b-a),Color("3e5365"))

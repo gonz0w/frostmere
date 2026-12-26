@@ -250,7 +250,8 @@ func close_dialog() -> void:
 func check_fall() -> void:
 	var p: Vector3=world.player.position-ORIGIN
 	var hold := p.x>=19 and p.x<=44.5 and p.z>=-40.5 and p.z<=6.5
-	if p.y< -8 or (absf(p.x)>21 and not hold) or p.z< -84 or p.z>44: world.player.position=ORIGIN+Vector3(0,.2,40); world.player.velocity=Vector3.ZERO
+	var berths := p.x>=44 and p.x<=60.5 and p.z>=-18 and p.z<=-5.5
+	if p.y< -8 or (absf(p.x)>21 and not hold and not berths) or p.z< -84 or p.z>44: world.player.position=ORIGIN+Vector3(0,.2,40); world.player.velocity=Vector3.ZERO
 func fire(origin: Vector3,direction: Vector3,damage: float,hostile: bool,source: CollisionObject3D,magic: bool) -> void:
 	world.adventure.fire(origin,direction,damage,hostile,source,magic)
 func line_clear(from: Vector3,to: Vector3,source: CollisionObject3D,target_body: CollisionObject3D=null) -> bool:

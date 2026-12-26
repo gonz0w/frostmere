@@ -14,6 +14,12 @@ the next objective. The Quests tab lists each room and your current step.
 | The Unmoored Observatory | After the station, meet Ione on the south bridge west of the Aeralis return gate. | Astral Manta | Skyglass Ward and Prism Lance, which can hit three targets in line |
 | The Debt Furnace | After the Broken Seal, meet Venn on the south bridge east of the Crucible return gate. | Slag Devourer | Soulbound Temper and the Cinderburst automatic weapon design |
 
+Look for stairs on the local map in the middle room of each expedition.
+The east stair in the Specimen Gallery leads to the night shift bunks. Climb
+east from the Lens Garden to the Navigator’s Loft, or west from the Slag
+Gallery to the Weigh House. Each is an optional detour. Return down the
+same stairs to continue.
+
 Operate the two marked controls in order. Watch for the pressure jet in the lab,
 weave between the Manta's rays and step outside the glowing circle in the vault.
 Search the remains, then return the relic to the quest giver. Each route offers

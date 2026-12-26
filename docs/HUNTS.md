@@ -4,6 +4,24 @@ The Hunters’ Board stands at (-8, 0, 12), beside Frostmere’s market. E opens
 
 The relevant actors are wild_6, wild_7, wild_8 and wild_11. The colossus now has a dedicated ground-slam pattern; existing harvest rewards remain intact. Earlier harvests count even if the contract was not yet accepted, and there is no forced respawn. The player must harvest each corpse with E, not merely defeat it.
 
+## Other wildlife on the way
+
+These six creatures are optional. Each stays near its habitat and can be
+harvested once per character. Returning to a region or loading a save preserves
+defeats and harvests. Only the original wolves and Colossus count for the Oath.
+
+| Habitat | Warning and counter | Harvest |
+| --- | --- | --- |
+| Northwest hunt trail and northeast ridge | A Cairn Hart raises its antlers. Back out of the broad sweep. | 5 hide, 2 crystals, 40 gold |
+| West trail near Pinehall | Two Ironroot Scarabs spread their pincers. Sidestep the lunge. | 3 iron ore, 1 steel ingot, 12 gold each |
+| East riverbank, south of the crossing | River Shrikes mark the ground before diving. Leave the ring. | 2 raw meat, 8 arrows, 10 gold each |
+
+At 20% health or less, face the creature within 2.5 metres with a melee weapon
+ready to perform a finisher. Keep the path clear until impact. Pausing before
+impact cancels the strike. The [expedition guardians](WORLD_DESIGN.md#optional-expeditions)
+also react to finishing blows after their defenses drop. Accessibility options
+reduce motion and flashes or hide finisher fragments.
+
 ## Rewards
 
 Choose one Fine-quality, favorited item plus 120 gold:
