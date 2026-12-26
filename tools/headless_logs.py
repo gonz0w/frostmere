@@ -136,7 +136,7 @@ class History:
                 return
         raise ValueError('no retained log with this ID')
 
-    def record(self, result, path, source):
+    def record(self, result, path, source, command):
         self.check_state()
         group = dict(suite=result['name'], platform=platform.system(), arch=platform.machine())
         data = path.read_bytes()
@@ -147,7 +147,8 @@ class History:
             out.flush()
             os.fsync(out.fileno())
         outcome = 'interrupted' if result['interrupted'] else 'passed' if result['passed'] else 'failed'
-        row = dict(group, source=source, exit_code=result['exit_code'], timed_out=result['timed_out'],
+        row = dict(group, source=source, command=command,
+                   exit_code=result['exit_code'], timed_out=result['timed_out'],
                    result=outcome, hold=not result['passed'], id=key, file=identity(target),
                    size=len(data), sha256=digest(data), retired=False)
         self.state['reports'].append(row)

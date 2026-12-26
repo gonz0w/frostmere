@@ -136,7 +136,8 @@ def run_group(args, book):
                            capture_limit=book.policy['peak_bytes'] // 4)
         checks.append(result)
         print(f"{name}: {'PASS' if result['passed'] else 'FAIL'}", flush=True)
-        book.record(result, log, source)
+        shape = ['<godot>'] if not prefix else ['<godot>', '--headless', '--path', '<project>']
+        book.record(result, log, source, [*shape, *flags])
         if not result['passed']:
             break
     success = len(checks) == len(commands) + 1 and all(check['passed'] for check in checks)

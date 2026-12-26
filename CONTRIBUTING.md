@@ -172,7 +172,9 @@ Each suite keeps three completed passes or failures per host OS and architecture
 A wrong version, missing marker or detected engine error is a failure even at
 exit code zero. Failures stay held. Timeouts, start failures and interruptions
 also stay held and do not advance the window. Review `cycles.json` for source,
-outcome, holds and retirement records. HEAD identifies the base commit. For an
+sanitized command, outcome, holds and retirement records. If admission fails
+before execution, `results.json` may still describe the previous invocation.
+Always check this process's exit status. HEAD identifies the base commit. For an
 export the runner digest identifies the script only. Record any local changes
 with the test evidence.
 

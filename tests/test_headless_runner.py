@@ -117,7 +117,7 @@ class RetentionTests(unittest.TestCase):
 
         args = ['test', '--godot', 'synthetic', '--logs', str(self.logs)]
         with patch.object(sys, 'argv', args), patch.object(runner, 'run_check', command), \
-                patch.object(runner, 'check_commands', return_value=[('demo', [], 'COMPLETE')]):
+                patch.object(runner, 'check_commands', return_value=[('demo', ['--script', 'tests/demo.gd'], 'COMPLETE')]):
             return runner.main()
 
     def test_cli_rejects_wrong_version_and_holds_evidence(self):
@@ -129,6 +129,7 @@ class RetentionTests(unittest.TestCase):
         self.assertIn(b'HEADLESS_CHECKS_FAILED', result.stdout)
         row, = self.read()
         self.assertEqual((row['suite'], row['exit_code'], row['hold']), ('version', 0, True))
+        self.assertEqual(row['command'], ['<godot>', '--version'])
         self.assertFalse(json.loads((self.logs/'results.json').read_text())['passed'])
 
     def test_groups_hold_marker_failure_and_bad_version(self):
@@ -138,6 +139,8 @@ class RetentionTests(unittest.TestCase):
             self.assertEqual(self.run_suite(), 0)
         rows = self.read()
         self.assertEqual(len(rows), 11)
+        self.assertEqual(rows[-1]['command'],
+                         ['<godot>', '--headless', '--path', '<project>', '--script', 'tests/demo.gd'])
         for name in ['demo', 'version']:
             group = [r for r in rows if r['suite'] == name]
             self.assertTrue(group[0]['hold'])
