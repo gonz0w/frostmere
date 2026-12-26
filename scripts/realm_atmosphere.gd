@@ -45,9 +45,9 @@ func _build_cavern() -> void:
 			mat.emission_energy_multiplier = 2.0
 		b.materials[pair[0]] = mat
 	# Continuous dark shell behind staggered plates and recessed molten seams.
-	b.add("basalt",Vector3(0,39,-20),Vector3(150,8,180))
+	b.add("basalt",Vector3(0,39,-5),Vector3(150,8,220))
 	for x in range(-7,8):
-		for z in range(-10,9):
+		for z in range(-10,13):
 			var p := Vector3(x*10,32+rng.randf_range(-2,2),z*10-20)
 			b.add("hot",p+Vector3(0,1.8,0),Vector3(10.1,.35,10.1))
 			b.add("scoria" if rng.randf()<.32 else "basalt",p,Vector3(rng.randf_range(9.1,9.7),3.5,rng.randf_range(9.0,9.7)))
@@ -60,20 +60,30 @@ func _build_cavern() -> void:
 					b.add("basalt",p+Vector3(1,-1.5-step*length/5,1),Vector3(width,length/5+.2,width))
 	# Broken cliffs close the far horizon, well outside all traversable terraces.
 	for side in [-1,1]:
-		for z in range(-9,7):
+		for z in range(-9,11):
 			b.add("scoria",Vector3(side*rng.randf_range(57,64),12,z*10),Vector3(15,43,11))
 	for x in range(-6,7):
 		b.add("basalt",Vector3(x*10,12,-99),Vector3(11,46,14))
+		b.add("scoria",Vector3(x*10,12,99),Vector3(11,46,14))
+		# Vertical lava seams break through the south shelf behind the debt vault.
+		for column in range(5):
+			var at := Vector3(x*10+column*2-4,0,rng.randf_range(86,91))
+			var height := rng.randf_range(15,34)
+			b.add("basalt",at+Vector3.UP*(height/2-5),Vector3(2.2,height,5))
+			if column==2:
+				b.add("hot",at+Vector3(0,height/2-5,-2.5),Vector3(.68,height,.28))
+				for step in range(7):
+					b.add("scoria",at+Vector3(0,step*.9-4,-3),Vector3(7-step*.85,1,6-step*.7))
 	b.finish(self)
 
 	embers = CPUParticles3D.new()
 	embers.name = "RisingEmbers"
-	embers.amount = 80
+	embers.amount = 144
 	embers.lifetime = 16.0
 	embers.preprocess = 12.0
-	embers.position = Vector3(0,5,-20)
+	embers.position = Vector3(0,5,5)
 	embers.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	embers.emission_box_extents = Vector3(23,6,40)
+	embers.emission_box_extents = Vector3(25,6,72)
 	embers.direction = Vector3.UP
 	embers.spread = 18.0
 	embers.gravity = Vector3(0,.03,0)

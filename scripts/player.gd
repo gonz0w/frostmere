@@ -171,6 +171,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if is_instance_valid(get_parent().road_quests): get_parent().road_quests.close()
 		if is_instance_valid(get_parent().hunts): get_parent().hunts.close()
 		get_parent().adventure.close_dialog()
+		for quest in get_parent().expeditions.values(): quest.close_dialog()
 		if is_instance_valid(get_parent().realms.ending): get_parent().realms.ending.close_dialog()
 		if is_instance_valid(get_parent().stonewake): get_parent().stonewake.close_dialog()
 		if is_instance_valid(get_parent().mountain): get_parent().mountain.close_dialog()

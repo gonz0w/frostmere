@@ -10,7 +10,7 @@ const GROUPS={
 "sun":["sunsteel_saber","lenswarden_chest","horizon_staff","dawnforged_sword","dawnforged_bow","dawnforged_staff"],
 "song":["resonance_blade","cantors_chest","cantors_staff","memorial_ring"],
 "road":["wayfarer_shield","pathfinder_feet","witness_pendant"],
-"station":["station_rifle","station_chest","void_cutter"],
+"station":["coilbreaker","station_rifle","station_chest","void_cutter"],
 "moss":["mossfang_blade","mossheart_amulet"],
 "frost":["rimefang_maul","frostmaw_chest"],
 "ward":["wardkeeper_amulet","clan_voice_signet"]}

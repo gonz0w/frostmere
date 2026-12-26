@@ -29,8 +29,12 @@ armor and spells you enjoy. The later destination chapters bring new enemies and
 gear into the same adventure; the Nordic home world remains its center.
 
 
-- Explore handcrafted regions, enter towns and shops, and follow **51 implemented
+- Explore handcrafted regions, enter towns and shops, and follow **54 implemented
   main, faction and side quests** with choices and persistent progress.
+- In the current source, take three [optional expeditions](docs/WORLD_DESIGN.md#optional-expeditions)
+  through a station laboratory, a sky observatory and a furnace vault. Return
+  with new enchantments, two weapon designs and a piercing spell. The earlier
+  Windows playtest build predates these quests.
 - Collect, forge, temper, enchant, socket and salvage equipment. Experiment with
   armor, weapons, skills and four saved equipment loadouts.
 - Switch between first and third person. Fight with melee weapons, bows, magic

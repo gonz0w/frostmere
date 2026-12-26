@@ -13,6 +13,7 @@ const Realms = preload("res://scripts/realms.gd")
 const Stonewake = preload("res://scripts/stonewake.gd")
 const Mountain = preload("res://scripts/mountain.gd")
 const ArchiveChapter = preload("res://scripts/archive_chapter.gd")
+var expeditions := {}
 var road_quests: Node3D
 var hunts: Node3D
 var wilderness: Node3D
@@ -248,6 +249,12 @@ func _ready() -> void:
 	wilderness=preload("res://scripts/wilderness.gd").new(); wilderness.world=self; add_child(wilderness)
 	hunts=preload("res://scripts/hunt_board.gd").new(); hunts.world=self; add_child(hunts)
 	road_quests=preload("res://scripts/road_quests.gd").new(); road_quests.world=self; add_child(road_quests)
+	for area in preload("res://scripts/expedition_rules.gd").ROUTES:
+		var quest := preload("res://scripts/expedition.gd").new()
+		quest.area = area
+		quest.world = self
+		expeditions[area] = quest
+		add_child(quest)
 	session_save=preload("res://scripts/session_save.gd").new(); session_save.world=self; add_child(session_save)
 	combat_metrics=preload("res://scripts/combat_metrics.gd").new(); combat_metrics.world=self; add_child(combat_metrics)
 	intro=preload("res://scripts/dark_intro.gd").new(); intro.world=self; add_child(intro)
@@ -382,6 +389,9 @@ void fragment() {
 	for z in range(-70, 36, 4):
 		for x in [-38.0, 46.0]:
 			var height := rng.randf_range(2.0, 5.0)
+			# Keep the west and east expedition trails open through the foothills.
+			if (x < 0 and z in [18,22,26]) or (x > 0 and z in [18,22,30,34]):
+				continue
 			blocks.add("stone_dark", Vector3(x, height / 2.0 - 0.1, z), Vector3(5, height, 4))
 			blocks.add("snow", Vector3(x, height, z), Vector3(4.8, 0.18, 3.9))
 			_solid(Vector3(x, height / 2.0, z), Vector3(5, height, 4))
@@ -678,7 +688,16 @@ func station_nearby() -> String:
 			return entry.id
 	return ""
 
+func local_expedition() -> Node3D:
+	if is_instance_valid(threshold) and threshold.inside: return expeditions.get("threshold")
+	if is_instance_valid(realms) and realms.inside: return expeditions.get(realms.current)
+	return null
+
 func nearest_interaction() -> Dictionary:
+	var quest := local_expedition()
+	if quest:
+		var action: Dictionary = quest.nearest()
+		if not action.is_empty(): return action
 	if is_instance_valid(seal):
 		var foundry: Dictionary=seal.nearest()
 		if not foundry.is_empty(): return foundry
@@ -745,7 +764,7 @@ func interaction_prompt() -> String:
 	var target := nearest_interaction()
 	if target.is_empty():
 		return ""
-	if target.kind in ["adventure", "shop", "realm", "story", "mountain", "archive", "shore", "lens", "roots", "choir", "convergence", "threshold", "winter", "seal"]:
+	if target.kind in ["expedition", "adventure", "shop", "realm", "story", "mountain", "archive", "shore", "lens", "roots", "choir", "convergence", "threshold", "winter", "seal"]:
 		return target.text
 	if target.kind == "relic":
 		return "[ E ] Examine relic"
@@ -772,7 +791,9 @@ func interact_nearby() -> void:
 	if target.is_empty():
 		return
 	audio.sfx("interact")
-	if target.kind == "seal":
+	if target.kind == "expedition":
+		local_expedition().interact(target.id)
+	elif target.kind == "seal":
 		seal.interact(target.id)
 	elif target.kind == "winter":
 		winter.interact(target.id)
@@ -879,6 +900,12 @@ func _refresh_gathering_props() -> void:
 		gathering_props[id].scale.y = 0.3 if empty else 1.0
 
 func combat_enemies() -> Array:
+	var quest := local_expedition()
+	if quest and quest.can_damage_enemy(quest.boss.enemy_id):
+		return _main_enemies() + [quest.boss]
+	return _main_enemies()
+
+func _main_enemies() -> Array:
 	if is_instance_valid(seal) and seal.inside: return seal.enemies.filter(func(enemy): return seal.can_damage_enemy(enemy.enemy_id))
 	if is_instance_valid(winter) and winter.inside: return winter.enemies.filter(func(enemy): return winter.can_damage_enemy(enemy.enemy_id))
 	if is_instance_valid(threshold) and threshold.inside: return threshold.enemies.filter(func(enemy): return threshold.can_damage_enemy(enemy.enemy_id))

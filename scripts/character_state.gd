@@ -10,6 +10,7 @@ var skills: Dictionary={"xp":{"melee":0,"marksman":0,"magic":0,"crafting":0},"pe
 const SAVE_PATH := "user://character-v1.json"
 const ATTRIBUTE_POINTS := 10
 var realm_data: Dictionary
+var expeditions: Dictionary = {}
 var finale: Dictionary = {"shutdown": false, "reward": ""}
 var realm_progress: Dictionary = {"defeated": [], "looted": [], "attuned": [], "completed": []}
 var story_completed: Array = []
@@ -210,6 +211,7 @@ func save_to(path: String) -> bool:
 	if session_provider.is_valid(): session=session_provider.call()
 	var data := {"version": 2, "frost_hunt": frost_hunt, "hunt": hunt, "wilderness": wilderness, "loadouts": loadouts, "skills": skills, "session": session, "finale": finale, "seal": seal, "winter": winter, "threshold": threshold, "convergence": convergence, "choir": choir, "roots": roots, "lens": lens, "shore": shore, "archive": archive, "mountain": mountain, "stonewake": stonewake, "realm_progress": realm_progress, "story_completed": story_completed, "known_spells": known_spells, "active_spell": active_spell, "gold": gold, "merchants": merchants, "adventure": adventure, "inventory": inventory, "materials": materials, "consumables": consumables, "blueprints": blueprints, "formulas": formulas, "discovered": discovered, "claims": claims, "craft_xp": craft_xp, "next_id": next_id, "name": character_name, "origin": origin_id, "archetype": archetype_id, "frame": frame_id, "allocated": allocated, "equipment": equipment}
 	data["intro_completed"] = intro_completed
+	data["expeditions"] = expeditions
 	return save_store.save(path,JSON.stringify(data,"\t"),Callable(self,"valid_file"),2)
 
 func load_with_recovery(path: String) -> bool:
@@ -272,6 +274,7 @@ func load_from(path: String) -> bool:
 		return false
 	if not _valid_trade(value):
 		return false
+	if not preload("res://scripts/expedition_rules.gd").valid(value): return false
 	var clean_inventory: Dictionary = {}
 	var clean_next := 1
 	if value.version == 2:
@@ -302,6 +305,8 @@ func load_from(path: String) -> bool:
 	var frame: Variant = value.get("frame", "balanced")
 	if frame not in ["lean", "balanced", "broad"]:
 		return false
+	expeditions = value.get("expeditions",{}).duplicate(true)
+	for record in expeditions.values(): record.stage = int(record.stage)
 	seal = value.get("seal", {"accepted": false, "supplies": false, "valves": [], "plans": false, "bound": false, "rewarded": false, "defeated": [], "looted": []}).duplicate(true)
 	winter = value.get("winter", {"accepted": false, "supplies": false, "repairs": [], "assault": false, "orders": false, "rewarded": false, "defeated": [], "looted": []}).duplicate(true)
 	threshold = value.get("threshold", {"accepted": false, "locker": false, "cargo": false, "power": false, "air": false, "record": false, "rewarded": false, "defeated": [], "looted": []}).duplicate(true)

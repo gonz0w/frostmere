@@ -66,6 +66,12 @@ static func bow(v: RefCounted, item: Dictionary) -> void:
 
 static func gun(v: RefCounted, item: Dictionary) -> void:
 	var infernal: bool=item.get("material","")=="cinder"
+	if item.get("base_id",item.get("id",""))=="cinderburst":
+		for side in [-1,1]:
+			for ring in range(4):
+				v.add("gear",Vector3(side*.08,.066,-.81-ring*.06),Vector3(.07,.095,.048))
+				v.add("window",Vector3(side*.118,.066,-.81-ring*.06),Vector3(.01,.055,.022))
+			v.add("gold",Vector3(side*.13,.035,-.35),Vector3(.04,.2,.25))
 	v.add("recess",Vector3(0,.045,-.34),Vector3(.18,.17,.58))
 	for side in [-1.0,1.0]:
 		v.add("gear",Vector3(side*.096,.055,-.30),Vector3(.027,.14,.45))

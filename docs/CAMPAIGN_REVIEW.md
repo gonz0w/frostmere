@@ -37,7 +37,7 @@ readability, elapsed play time or all combinations of all choices.
 
 ## Atlas-to-fixture inventory
 
-The 51 playable atlas entries map to these fixture groups. Shared fixtures are
+The 54 playable atlas entries map to these fixture groups. Shared fixtures are
 intentional: multiple quests use one controller. Consult the test assertions and
 controller before treating a title match as full coverage.
 
@@ -52,6 +52,7 @@ controller before treating a title match as full coverage.
 | `choir` | `choir` |
 | `convergence` | `convergence` |
 | `threshold` | `threshold` |
+| `cold_hold`, `observatory`, `debt_furnace` | `expeditions`, `regional_routes` |
 | `returning_light`, `last_furnace` | `realms`, `ending` |
 | `winter_siege`, `broken_seal` | `winter`, `seal` |
 | `hearthbound_1`, `hearthbound_2`, `hearthbound_3` | `hearthbound`, `watershed`, `warden` |
@@ -90,7 +91,7 @@ atlas and backup generations do not get mixed.
    peaceful coexistence, war exclusion and outlaw exclusion match the warning
    shown **before** commitment. A deliberate exclusive ending is not a softlock;
    losing every required main-story route is.
-6. Review the 51-entry inventory for omitted branch families and record any case
+6. Review the 54-entry inventory for omitted branch families and record any case
    not exercised. Do not infer coverage of all combinations from one route.
 
 Record revision, OS/hardware, archetype, route/choice order, checkpoint,

@@ -40,6 +40,22 @@ suites and appropriate native checks are required. Artwork, controls, audio and
 rendering changes need native inspection; performance claims need hardware,
 renderer, resolution and workload recorded. Do not extrapolate M5 to M1 or Windows.
 
+The chapter group includes regional movement and expedition checks. To repeat
+them with native graphics and isolated characters, run these from an imported
+checkout. Use the same resolution and hardware for timing comparisons.
+
+```sh
+godot --resolution 1280x800 --path . --script tests/regional_routes.gd -- --capture
+godot --resolution 1280x800 --path . --script tests/expeditions.gd -- --capture
+godot --resolution 1280x800 --path . --script tests/destination_views.gd -- --capture
+```
+
+The first two simulate movement and encounters. A hands-on pass still checks
+input, camera obstruction, timing and balance. The third samples 180 transit
+frames per destination after 45 warm-up frames. Append `--inspect` for separate
+room, guardian, enlarged dialogue and map captures under `build/ci/`. Keep that
+inspection run separate from timing comparisons.
+
 CI runs repository checks, runner rejection tests and the core, combat/economy and chapter headless groups
 on a clean Ubuntu 24.04 checkout. It downloads the official standard Linux x86_64
 Godot 4.7.2 archive and verifies the SHA-256 in `tools/toolchain.json`.
@@ -61,7 +77,7 @@ focused group, invoke `tools/run_headless.py --godot godot --group combat` or
 `--group chapters`; `--group all` includes core and both groups. Every selection
 starts with import and save isolation. Combat/economy covers combat, power timing,
 finishers, monster effects and crafting. Chapters covers station, realms, siege,
-broken seal, ending and campaign guidance. This is bounded regression coverage,
+broken seal, ending, campaign guidance, collision routes and all three expeditions. This is bounded regression coverage,
 not every authored side quest or a substitute for an earned-resource playthrough.
 
 The runner checks the engine version, imports resources, verifies headless save

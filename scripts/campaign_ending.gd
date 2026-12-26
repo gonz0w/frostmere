@@ -18,12 +18,16 @@ func _build_engine() -> void:
 	var b=preload("res://scripts/blocks.gd").new()
 	var glow: StandardMaterial3D=b.materials.window.duplicate(); glow.albedo_color=Color("f27b37"); glow.emission=glow.albedo_color; b.materials.engine_glow=glow
 	for side in [-1,1]:
+		world.realms._add_collision(realm,Vector3(side*3,3,-38),Vector3(.7,6,.8))
 		b.add("iron",Vector3(side*3,3,-38),Vector3(.7,6,.8))
 		for y in range(7): b.add("coal",Vector3(side*3,y*.7+.2,-37.5),Vector3(.9,.2,.2))
 	for y in [1,5]: b.add("iron",Vector3(0,y,-38),Vector3(6,.5,1))
 	core=b.piece(realm,"engine_glow",Vector3(0,3,-38),Vector3(3,3,.7))
 	for side in [-1,1]:
 		for y in range(4): warning_lights.append(b.piece(realm,"engine_glow",Vector3(side*2,1.5+y*.8,-37.4),Vector3(.3,.3,.2)))
+	world.realms._add_collision(realm,Vector3(0,1,-38),Vector3(6,.5,1))
+	world.realms._add_collision(realm,Vector3(0,3,-38),Vector3(3,3,.7))
+	world.realms._add_collision(realm,CONTROL+Vector3.UP*.6,Vector3(1.5,1.2,1))
 	b.add("iron",CONTROL+Vector3.UP*.6,Vector3(1.5,1.2,1))
 	b.add("gold",CONTROL+Vector3.UP*1.3,Vector3(.8,.15,.2))
 	b.finish(realm)

@@ -101,6 +101,16 @@
       "color": "ffe3a1",
       "pierces": 1,
       "description": "An aimed ray of sunlight that passes through one enemy to strike a second for 70% of its initial damage. Solid walls stop it."
+    },
+    {
+      "id": "prism_lance",
+      "name": "Prism Lance",
+      "cost": 34,
+      "cooldown": 1.7,
+      "scale": 0.78,
+      "color": "cbadff",
+      "pierces": 2,
+      "description": "Pierces two enemies before stopping at a third. Each hit retains 70% of the previous damage. Walls stop the lance."
     }
   ],
   "story_ids": [

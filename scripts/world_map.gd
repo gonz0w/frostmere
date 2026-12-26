@@ -214,6 +214,11 @@ func _refresh() -> void:
 		if not open_paths.is_empty(): status.text="Open main paths · choose any: "+" / ".join(open_paths)
 	canvas.queue_redraw()
 
+func _expedition_hint() -> String:
+	var q: Node3D = world.local_expedition()
+	if not q: return ""
+	return "\n\n[b]Optional · "+atlas.quests[q.spec.id].name+"[/b]\n"+q.objective()+"\nFollow the gold ring on this map." if q.target()!="" else "\n\n"+q.objective()
+
 func _show_place() -> void:
 	place_action.disabled = false
 	survey_action.visible = canvas.local_view or selected_id == "frostmere"
@@ -228,7 +233,7 @@ func _show_place() -> void:
 		place_action.text="Defend Northwatch"; place_action.disabled=true; survey_action.visible=false
 		return
 	if canvas.local_view and canvas.in_threshold():
-		place_text.text="[font_size=23][b]First Threshold Station[/b][/font_size]\n\n"+world.threshold.objective()+"\n\nRook, emergency supplies and fabrication benches are in the southern airlock. Isolate the reactor, restart life support, defeat command security and recover the archive. Return through the airlock beacon to bring the findings home."
+		place_text.text="[font_size=23][b]First Threshold Station[/b][/font_size]\n\n"+world.threshold.objective()+"\n\nRook, emergency supplies and fabrication benches are in the southern airlock. Isolate the reactor, restart life support, defeat command security and recover the archive. Return through the airlock beacon to bring the findings home."+_expedition_hint()
 		place_action.text="Use the southern return beacon"; place_action.disabled=true; survey_action.visible=false
 		return
 	if (canvas.local_view and canvas.in_convergence()) or (not canvas.local_view and selected_kind=="location" and selected_id=="mirewatch"):
@@ -277,7 +282,7 @@ func _show_place() -> void:
 		return
 	if canvas.local_view and canvas.in_realm():
 		var realm: Dictionary = world.realms.definitions[world.realms.current]
-		place_text.text = "[font_size=23][b]" + realm.name + "[/b][/font_size]\n[color=#d3bb7e]" + realm.act + "[/color]\n\n" + realm.story + "\n\n[b]Current objective[/b]\n" + world.realms.objective() + "\n\nThe mint marker is your position. Attunement, forge and enchantment altar are on the arrival terrace."
+		place_text.text = "[font_size=23][b]" + realm.name + "[/b][/font_size]\n[color=#d3bb7e]" + realm.act + "[/color]\n\n" + realm.story + "\n\n[b]Current objective[/b]\n" + world.realms.objective() + "\n\nThe mint marker is your position. Attunement, forge and enchantment altar are on the arrival terrace."+_expedition_hint()
 		place_action.text = "Use the return gate in the world"
 		place_action.disabled = true
 		survey_action.visible = false
@@ -368,6 +373,12 @@ func _show_quest() -> void:
 	quest_text.text = "[font_size=20][b]%s[/b][/font_size]\n[color=#d3bb7e]%s · %s[/color]\n\n%s\n\n[b]Location[/b]\n%s\n\n[b]Prerequisites[/b]\n%s" % [quest.name, quest.kind.capitalize(), quest.status.to_upper(), quest.summary, atlas.locations[quest.location].name, ", ".join(prerequisites) if not prerequisites.is_empty() else "An independent entry point"]
 	quest_action.disabled = quest.status != "playable" or atlas.survey_complete()
 	quest_action.text = "Quest not built yet" if quest.status != "playable" else "Survey completed" if atlas.survey_complete() else "Track survey" if atlas.survey_started else "Begin survey"
+	for quest_node in world.expeditions.values():
+		if selected_quest==quest_node.spec.id:
+			quest_text.text+="\n\n[b]Progress[/b]\n"+quest_node.objective()+"\n\n"+ " → ".join(quest_node.spec.rooms)
+			quest_action.disabled=true
+			quest_action.text="Optional · see destination map"
+			return
 	if selected_quest == "side_frostmere":
 		quest_action.disabled = false
 		quest_action.text = "Show smith / barrow waypoint"

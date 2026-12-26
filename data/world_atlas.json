@@ -1369,6 +1369,42 @@
       ],
       "status": "playable",
       "summary": "Much later, a siege and a broken ward expose the engine feeding the invasion. Descend into an industrial hell, defeat the Furnace Maw and recover its heart. Infernal guns and alloys can return home; ammunition remains a resource. Playable mini-world preview exists; earlier story acts remain planned."
+    },
+    {
+      "id": "cold_hold",
+      "name": "The Cold Hold",
+      "kind": "side",
+      "location": "sunken_lens",
+      "faction": "",
+      "requires": [
+        "convergence"
+      ],
+      "status": "playable",
+      "summary": "Restore station life support, then ask Rook about the distress loop. Recover the research spool for Pressure-Seal and the Coilbreaker design."
+    },
+    {
+      "id": "observatory",
+      "name": "The Unmoored Observatory",
+      "kind": "side",
+      "location": "frostmere",
+      "faction": "",
+      "requires": [
+        "threshold"
+      ],
+      "status": "playable",
+      "summary": "In Aeralis, follow the south bridge west of the return gate. Recover a star chart for Skyglass Ward and Prism Lance."
+    },
+    {
+      "id": "debt_furnace",
+      "name": "The Debt Furnace",
+      "kind": "side",
+      "location": "frostmere",
+      "faction": "",
+      "requires": [
+        "broken_seal"
+      ],
+      "status": "playable",
+      "summary": "In the Crucible, take the south bridge east of the return gate. Free the keeper for Soulbound Temper and the Cinderburst design."
     }
   ],
   "routes": [

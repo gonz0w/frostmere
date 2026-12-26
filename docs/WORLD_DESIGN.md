@@ -2,6 +2,26 @@
 
 The home world remains a Nordic-inspired RPG setting. Strong landscape changes make exploration memorable without turning every region into a different genre. The atlas combines playable chapter regions with schematic geography. Its sixteen place labels do not mean sixteen fully built towns; caravan representatives and outposts stand in for some destinations.
 
+## Optional expeditions
+
+These detours stay open on later visits, including after the ending. Main quests
+and return gates work independently. Check the local map for a gold ring around
+the next objective. The Quests tab lists each room and your current step.
+
+| Quest | Where to start | Guardian | What comes home |
+| --- | --- | --- | --- |
+| The Cold Hold | Restore station life support, then ask Rook in the airlock. Two doors in the east hull lead into the lab. | Vacuum Carapace | Pressure-Seal and the Coilbreaker greatsword design |
+| The Unmoored Observatory | After the station, meet Ione on the south bridge west of the Aeralis return gate. | Astral Manta | Skyglass Ward and Prism Lance, which can hit three targets in line |
+| The Debt Furnace | After the Broken Seal, meet Venn on the south bridge east of the Crucible return gate. | Slag Devourer | Soulbound Temper and the Cinderburst automatic weapon design |
+
+Operate the two marked controls in order. Watch for the pressure jet in the lab,
+weave between the Manta's rays and step outside the glowing circle in the vault.
+Search the remains, then return the relic to the quest giver. Each route offers
+two single-use caches with arrows, healing and magicka draughts, and local supplies.
+Use the forge to make and temper weapons, the enchanting table to apply formulas,
+and the spell selector to equip Prism Lance. Cinderburst consumes one Infernal
+Round per shot.
+
 ## Geography
 
 | Region | Landscape and traversal | Places in the initial atlas |
