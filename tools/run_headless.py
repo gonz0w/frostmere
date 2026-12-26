@@ -3,7 +3,12 @@ import argparse
 import json
 from pathlib import Path
 import re
+import signal
 import subprocess
+import sys
+import tempfile
+
+from headless_logs import history, revision
 
 ROOT = Path(__file__).resolve().parents[1]
 ERROR = re.compile(r'SCRIPT ERROR:|ERROR:|\bFAIL(?:\s|:)|failures=[1-9]')
@@ -14,30 +19,49 @@ SUITES = [('ci_isolation', 'ISOLATION_COMPLETE failures=0'),
           ('save_recovery', 'failures=0')]
 
 
-def run_check(name, command, log, timeout, marker=None):
+def diagnostic(path, text):
+    if path.is_symlink() or (path.exists() and (not path.is_file() or path.stat().st_nlink != 1)):
+        raise ValueError('invalid diagnostic output')
+    path.write_text(text, encoding='utf-8', newline='')
+
+
+def run_check(name, command, log, timeout, marker=None, *, capture_limit=None):
     log = Path(log)
     log.parent.mkdir(parents=True, exist_ok=True)
     timed_out = False
     code = None
-    with log.open('w', encoding='utf-8') as output:
+    # Close raw scratch before publishing a sanitized diagnostic.
+    with tempfile.TemporaryFile(dir=log.parent) as output:
         try:
             result = subprocess.run(command, stdout=output, stderr=subprocess.STDOUT,
                                     timeout=timeout, cwd=ROOT)
             code = result.returncode
         except subprocess.TimeoutExpired:
             timed_out = True
-            output.write('\nRUNNER TIMEOUT\n')
+            output.write(b'\nRUNNER TIMEOUT\n')
+        except KeyboardInterrupt:
+            if capture_limit is None:
+                raise
+            output.write(b'\nRUNNER INTERRUPTED\n')
         except OSError as exc:
-            output.write(f'RUNNER START FAILURE: {exc}\n')
-    text = log.read_text(encoding='utf-8', errors='replace')
+            output.write(f'RUNNER START FAILURE: {exc}\n'.encode('utf-8', errors='replace'))
+        output.seek(0)
+        data = output.read(capture_limit + 1 if capture_limit else -1)
+        overflow = capture_limit and len(data) > capture_limit
+        text = data.decode('utf-8', errors='replace')
+        if overflow:
+            text += '\nERROR: diagnostic limit exceeded\n'
     # Public logs need diagnostic content, not local account or checkout paths.
     text = text.replace(str(ROOT), '<project>').replace(str(Path.home()), '<home>')
-    log.write_text(text, encoding='utf-8')
+    diagnostic(log, text)
     passed = code == 0 and not timed_out and not ERROR.search(text)
+    if name == 'version':
+        passed = passed and bool(re.fullmatch(r'4\.7\.2\.stable(?:\.[A-Za-z0-9_-]+)*', text.strip()))
     if marker is not None:
         passed = passed and marker in text
     return {'name': name, 'exit_code': code, 'timed_out': timed_out,
-            'passed': bool(passed), 'log': log.name}
+            'passed': bool(passed), 'log': log.name,
+            'interrupted': code is None or code < 0 or code in (130, 137, 143)}
 
 
 GROUPS = {
@@ -80,26 +104,52 @@ def main():
         parser.error('--timeout must be between 1 and 600 seconds')
     if args.smoke and args.group != 'core':
         parser.error('--smoke cannot be combined with a non-core group')
+    try:
+        with history(ROOT) as book:
+            return run_group(args, book)
+    except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as error:
+        print('Headless checks stopped. Inspect storage and diagnostics:', type(error).__name__,
+              file=sys.stderr)
+        return 1
+
+
+def run_group(args, book):
+    source = revision(ROOT)
+    if args.logs.resolve().is_relative_to(book.store):
+        raise ValueError('diagnostics must be separate')
     args.logs.mkdir(parents=True, exist_ok=True)
     checks = []
-    version = run_check('version', [args.godot, '--version'], args.logs/'version.log', 15)
-    version_text = (args.logs/'version.log').read_text(encoding='utf-8').strip()
-    version['passed'] = version['passed'] and bool(re.fullmatch(r'4\.7\.2\.stable(?:\.[A-Za-z0-9_-]+)*', version_text))
-    checks.append(version)
+
+    def report(success):
+        contents = dict(passed=success, group=args.group, smoke=args.smoke, checks=checks)
+        diagnostic(args.logs/'results.json', json.dumps(contents, indent=2)+'\n')
+
+    # Never let a previous pass stand as this run's result on a storage failure.
+    report(False)
     commands = check_commands(args.group, args.smoke)
-    if version['passed']:
-        for name, flags, marker in commands:
-            result = run_check(name, [args.godot, '--headless', '--path', str(ROOT)] + flags,
-                               args.logs/f'{name}.log', args.timeout, marker)
-            checks.append(result)
-            print(f"{name}: {'PASS' if result['passed'] else 'FAIL'}", flush=True)
-            if not result['passed']:
-                break
+    for name, flags, marker in [('version', ['--version'], None), *commands]:
+        book.preflight(args.logs)
+        log = args.logs / (name+'.log')
+        prefix = [] if name == 'version' else ['--headless', '--path', str(ROOT)]
+        result = run_check(name, [args.godot, *prefix, *flags], log,
+                           15 if name == 'version' else args.timeout, marker,
+                           capture_limit=book.policy['peak_bytes'] // 4)
+        checks.append(result)
+        print(f"{name}: {'PASS' if result['passed'] else 'FAIL'}", flush=True)
+        shape = ['<godot>'] if not prefix else ['<godot>', '--headless', '--path', '<project>']
+        book.record(result, log, source, [*shape, *flags])
+        if not result['passed']:
+            break
     success = len(checks) == len(commands) + 1 and all(check['passed'] for check in checks)
-    (args.logs/'results.json').write_text(json.dumps({'passed': success, 'group': args.group, 'smoke': args.smoke, 'checks': checks}, indent=2)+'\n')
+    report(success)
     print('HEADLESS_CHECKS_PASSED' if success else 'HEADLESS_CHECKS_FAILED (see logs)')
     return 0 if success else 1
 
 
+def interrupt(signum, frame):
+    raise KeyboardInterrupt
+
+
 if __name__ == '__main__':
+    signal.signal(signal.SIGTERM, interrupt)
     raise SystemExit(main())

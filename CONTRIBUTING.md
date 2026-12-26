@@ -151,3 +151,44 @@ include engine binaries, build output, normal saves, secrets or personal paths.
 For bugs, include revision, OS/architecture, Godot version, renderer, steps and
 expected/actual behavior. Sanitize logs and save snippets before sharing. See
 [SECURITY.md](SECURITY.md) for sensitive reports.
+
+## Headless log retention
+
+The [headless runner](tools/run_headless.py) records each version probe, import
+and suite separately. The regression, smoke and verify paths in
+[the launcher](tools/play.py) use this runner after their initial engine
+selection. Direct engine invocations, normal play, diagnostic imports, package
+builds and native soaks have their own output paths. Use the existing evidence
+rules for those paths.
+
+Keep a private user home outside a Git checkout. The [log store](tools/headless_logs.py)
+creates `.frostmere-headless-v1` there on the first run. Use a local filesystem
+with stable file identities and a private user account. On Windows keep
+the user profile's access controls in place. The store spans checkouts on the
+same machine. It does not span fresh hosted workers. The normal sanitized
+diagnostics in `build/ci/` and the seven-day upload policy remain in effect.
+
+Each suite keeps three completed passes or failures per host OS and architecture.
+A wrong version, missing marker or detected engine error is a failure even at
+exit code zero. Failures stay held. Timeouts, start failures and interruptions
+also stay held and do not advance the window. Review `cycles.json` for source,
+sanitized command, outcome, holds and retirement records. If admission fails
+before execution, `results.json` may still describe the previous invocation.
+Always check this process's exit status. HEAD identifies the base commit. For an
+export the runner digest identifies the script only. Record any local changes
+with the test evidence.
+
+The [limits](retention.toml) allow a 512 MiB store, a 32 MiB estimated peak
+per check and a 1 GiB free-space reserve. Check other output and concurrent
+demand separately. Diagnostics over 8 MiB fail the check and retain a marked
+prefix. The estimate does not cap a process writing to scratch. The runner
+closes its temporary capture before publishing diagnostics. It rechecks its
+ledger and eligible log identities and hashes before any automatic removal.
+
+To protect a successful log, use `history(ROOT)` from `run_headless` in a
+Python context manager from `tools/`. Call the returned object's
+`set_hold(cycle_id, True, reason)` before the next run. Only the authorized
+owner may release a hold with `False` and a recorded reason. Never edit the
+ledger to bypass a refusal. On a lock, unexpected file, storage failure or
+abrupt stop, preserve the store, check for an active owner and reconcile the
+evidence under project authority before resuming.

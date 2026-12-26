@@ -1,13 +1,22 @@
 """Exercise failure detection with real subprocesses, without Godot."""
 import importlib.util
+import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('runner', Path(__file__).resolve().parents[1] / 'tools/run_headless.py')
 runner = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(runner)
+sys.path.insert(0, str(Path(spec.origin).parent))
+try:
+    spec.loader.exec_module(runner)
+finally:
+    sys.path.pop(0)
+
 
 class RunnerTests(unittest.TestCase):
     def run_probe(self, source, marker='PROBE_COMPLETE failures=0', timeout=3):
@@ -64,10 +73,135 @@ class RunnerTests(unittest.TestCase):
         self.assertIn('<project>', log)
         self.assertIn('diagnostic 雪', log)
 
+    def test_unmanaged_import_still_propagates_user_interrupt(self):
+        with patch('subprocess.run', side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.run_probe('')
+
+    def test_oversized_output_with_success_marker_still_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'probe.log'
+            command = [sys.executable, '-c', "print('COMPLETE'); print('x'*1000)"]
+            result = runner.run_check('demo', command, path, 5, 'COMPLETE', capture_limit=128)
+            self.assertFalse(result['passed'])
+            self.assertIn('diagnostic limit exceeded', path.read_text())
+
     def test_missing_executable_is_failure(self):
         with tempfile.TemporaryDirectory() as directory:
             result = runner.run_check('missing', [str(Path(directory)/'absent')], Path(directory)/'log', 1)
             self.assertFalse(result['passed'])
+
+
+class RetentionTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.home = Path(temp.name).resolve()
+        self.logs = self.home / 'ci'
+        self.store = self.home / '.frostmere-headless-v1'
+        fake = patch.object(Path, 'home', return_value=self.home)
+        fake.start()
+        self.addCleanup(fake.stop)
+
+    def read(self):
+        return json.loads((self.store / 'cycles.json').read_bytes())['state']['reports']
+
+    def run_suite(self, code="print('COMPLETE')", version='4.7.2.stable', limit=5):
+        real = runner.run_check
+
+        def command(name, argv, path, timeout, marker=None, **options):
+            program = f"print({version!r})" if name == 'version' else code
+            program = "import sys; sys.stdout.reconfigure(encoding='utf-8'); " + program
+            return real(name, [sys.executable, '-c', program], path,
+                        timeout if name == 'version' else limit, marker, **options)
+
+        args = ['test', '--godot', 'synthetic', '--logs', str(self.logs)]
+        with patch.object(sys, 'argv', args), patch.object(runner, 'run_check', command), \
+                patch.object(runner, 'check_commands', return_value=[('demo', ['--script', 'tests/demo.gd'], 'COMPLETE')]):
+            return runner.main()
+
+    def test_cli_rejects_wrong_version_and_holds_evidence(self):
+        command = [sys.executable, '-B', spec.origin, '--godot', sys.executable,
+                   '--logs', str(self.logs)]
+        result = subprocess.run(command, cwd=self.home, timeout=20, capture_output=True,
+                                env=dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home)))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(b'HEADLESS_CHECKS_FAILED', result.stdout)
+        row, = self.read()
+        self.assertEqual((row['suite'], row['exit_code'], row['hold']), ('version', 0, True))
+        self.assertEqual(row['command'], ['<godot>', '--version'])
+        self.assertFalse(json.loads((self.logs/'results.json').read_text())['passed'])
+
+    def test_groups_hold_marker_failure_and_bad_version(self):
+        self.assertEqual(self.run_suite(version='4.6.stable'), 1)
+        self.assertEqual(self.run_suite("print('wrong marker')"), 1)
+        for _ in range(4):
+            self.assertEqual(self.run_suite(), 0)
+        rows = self.read()
+        self.assertEqual(len(rows), 11)
+        self.assertEqual(rows[-1]['command'],
+                         ['<godot>', '--headless', '--path', '<project>', '--script', 'tests/demo.gd'])
+        for name in ['demo', 'version']:
+            group = [r for r in rows if r['suite'] == name]
+            self.assertTrue(group[0]['hold'])
+            self.assertEqual(group[0]['exit_code'], 0)
+            self.assertEqual([r for r in group if not r['retired']], [group[0], *group[-3:]])
+            self.assertTrue(all(r['platform'] and r['arch'] for r in group))
+        self.assertEqual(len(list(self.store.glob('*.log'))), 8)
+        self.assertTrue(json.loads((self.logs/'results.json').read_text())['passed'])
+
+    def test_timeout_holds_diagnostics_and_releases_storage(self):
+        self.assertEqual(self.run_suite("import time; print('kept', flush=True); time.sleep(5)", limit=1), 1)
+        row = self.read()[-1]
+        self.assertTrue(row['hold'] and row['timed_out'])
+        self.assertEqual(row['result'], 'interrupted')
+        self.assertIn('kept', (self.store / (row['id']+'.log')).read_text())
+        self.assertEqual(len(list(self.store.iterdir())), 3)
+        self.assertEqual(self.run_suite(), 0)
+
+    def test_budget_refusal_before_engine(self):
+        with patch('shutil.disk_usage', return_value=type('Disk', (), {'free': 0})), \
+                patch.object(runner, 'run_check') as command, \
+                patch.object(sys, 'argv', ['test', '--godot', 'synthetic', '--logs', str(self.logs)]):
+            self.assertEqual(runner.main(), 1)
+            command.assert_not_called()
+
+    def test_held_success_and_concurrent_owner(self):
+        self.assertEqual(self.run_suite(), 0)
+        first = self.read()[0]
+        with runner.history(runner.ROOT) as book:
+            book.set_hold(first['id'], True, 'review pending')
+            self.assertEqual(self.run_suite(), 1)
+            self.assertTrue((self.store/'active').is_dir())
+        for _ in range(4):
+            self.assertEqual(self.run_suite(), 0)
+        self.assertTrue((self.store/(first['id']+'.log')).exists())
+
+    def test_interrupt_and_redacted_retained_copy(self):
+        code = f"print({str(self.home)!r}); print('COMPLETE'); raise SystemExit(130)"
+        self.assertEqual(self.run_suite(code), 1)
+        row = self.read()[-1]
+        self.assertTrue(row['hold'])
+        self.assertEqual(row['result'], 'interrupted')
+        text = (self.store / (row['id']+'.log')).read_text()
+        self.assertIn('<home>', text)
+        self.assertNotIn(str(self.home), text)
+
+    def test_content_drift_and_unknown_files_block_removal(self):
+        for _ in range(3):
+            self.assertEqual(self.run_suite(), 0)
+        first = self.read()[0]
+        path = self.store / (first['id']+'.log')
+        changed = b'x' * path.stat().st_size
+        path.write_bytes(changed)
+        self.assertEqual(self.run_suite(), 1)
+        self.assertEqual(path.read_bytes(), changed)
+        self.assertFalse(json.loads((self.logs/'results.json').read_text())['passed'])
+        extra = self.store / 'unowned.log'
+        extra.write_bytes(b'preserve')
+        self.assertEqual(self.run_suite(), 1)
+        self.assertEqual(extra.read_bytes(), b'preserve')
+
 
 if __name__ == '__main__':
     unittest.main()
