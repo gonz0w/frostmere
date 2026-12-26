@@ -93,7 +93,12 @@ func run() -> void:
 		actor.receive_damage(5000,p,"","melee")
 		check(actor.dead and not w.loot(),"no remote harvest")
 		p.position=actor.home+Vector3.BACK
+		var before: Dictionary = s.materials.duplicate()
+		var wallet: int = s.gold
 		check(w.loot() and not w.loot(),"harvest once")
+		check(s.gold==wallet+actor.stats.gold,"habitat gold")
+		for id in actor.stats.drops:
+			check(s.materials[id]==before.get(id,0)+actor.stats.drops[id],"habitat drop "+id)
 		check(actor.enemy_id in s.wilderness.looted and not actor.label.visible,"harvest persisted")
 	check(s.save_to(profile) and loaded.load_from(profile) and loaded.wilderness==s.wilderness,"new species reload")
 	check(not loaded.hunt.accepted,"kills do not start hunts")

@@ -14,6 +14,7 @@ func build(chapter: Node3D) -> void:
 	b.materials.window.emission_energy_multiplier = .8
 	if q.area=="threshold": cold_hold()
 	else: terraces()
+	preload("res://scripts/overlook_build.gd").new().build(self)
 	for id in q.spec.points:
 		var at: Vector3 = q.spec.points[id]
 		if id=="boss": continue
@@ -67,7 +68,9 @@ func keeper(at: Vector3) -> void:
 func cold_hold() -> void:
 	box(Vector3(32,-.5,-17),Vector3(24,1,46),"stone_dark")
 	box(Vector3(32,7.8,-17),Vector3(24,.4,46),wall)
-	box(Vector3(44,3.8,-17),Vector3(.5,7.6,46),wall)
+	box(Vector3(44,3.8,-26.5),Vector3(.5,7.6,27),wall)
+	box(Vector3(44,3.8,-1.5),Vector3(.5,7.6,15),wall)
+	box(Vector3(44,6,-11),Vector3(.5,3.2,4),trim)
 	for z in [6,-40]: box(Vector3(32,3.8,z),Vector3(24,7.6,.5),wall)
 	for z in [-8,-23]:
 		for x in [24.5,39.5]: box(Vector3(x,3.8,z),Vector3(9,7.6,.5),wall)
@@ -119,6 +122,7 @@ func cold_hold() -> void:
 					b.add("window",Vector3(x,2+row*.45,z-2),Vector3(.2,.1,4))
 			elif index==1:
 				for k in range(3):
+					if side==1 and k==2: continue # Crew stair
 					var at := Vector3(x,0,z-4+k*4)
 					box(at+Vector3.UP*1.9,Vector3(1.8,3.8,2),trim)
 					for tier in range(11):

@@ -56,6 +56,22 @@ frames per destination after 45 warm-up frames. Append `--inspect` for separate
 room, guardian, enlarged dialogue and map captures under `build/ci/`. Keep that
 inspection run separate from timing comparisons.
 
+To inspect wildlife, finishers and the three side stairs, run these separately
+on an imported checkout. They use isolated characters.
+
+```sh
+godot --resolution 1280x800 --path . --script tests/wilds_views.gd -- --capture
+godot --resolution 1280x800 --path . --script tests/field_executions.gd -- --capture
+godot --resolution 1280x800 --path . --script tests/overlooks.gd -- --capture
+```
+
+The first samples four approaches with active wilderness AI. The second records
+six reactions in both cameras. The third measures fixed views and checks the
+stairs, room collision, resume points and nearby interactions. Timing uses 45
+warm-up frames and 180 measured frames per view. Captures go in `build/ci/`.
+For comparison with a checkout predating the stairs, copy the overlooks fixture
+there and append `--before` to measure only the original approaches.
+
 CI runs repository checks, runner rejection tests and the core, combat/economy and chapter headless groups
 on a clean Ubuntu 24.04 checkout. It downloads the official standard Linux x86_64
 Godot 4.7.2 archive and verifies the SHA-256 in `tools/toolchain.json`.

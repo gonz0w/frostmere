@@ -81,12 +81,17 @@ func exercise(e: CharacterBody3D) -> void:
 		p.set_paused(true)
 		check(not e.execution_locked and joint.transform==original and e.health==4,"interrupt restores pose")
 		p.set_paused(false)
+	var xp: int = p.character.skills.xp.melee
 	w.accessibility.reduced_motion=true
+	w.accessibility.reduced_flashes=true
+	w.accessibility.changed.emit()
 	w.accessibility.show_fragments=false
 	check(p.activate_finisher(),"restart")
 	p.update_finisher(.51)
 	check(e.dead and e.collision_layer==0 and e.has_node("DefeatMotion"),"immediate death and visual settling")
 	p.cancel_finisher()
+	e.receive_damage(5,p,"","melee")
+	check(p.character.skills.xp.melee==xp+1,"one melee XP award")
 	if e.has_node("DefeatMotion"):
 		var anim: Node = e.get_node("DefeatMotion")
 		anim.set_process(false)
@@ -117,6 +122,8 @@ func exercise(e: CharacterBody3D) -> void:
 			loaded.queue_free()
 	check(not e.adventure.has_node("FinisherFragments"),"suppressed fragments")
 	w.accessibility.reduced_motion=false
+	w.accessibility.reduced_flashes=false
+	w.accessibility.changed.emit()
 	w.accessibility.show_fragments=true
 
 func capture(id: String) -> void:
