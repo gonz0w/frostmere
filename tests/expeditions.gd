@@ -142,6 +142,9 @@ func exercise(q: Node3D) -> void:
 	else:
 		for third in [false,true]:
 			p.set_third_person(third)
+			if q.area=="aeralis":
+				for x in [13.9,20.4,21.6]:
+					wall(q.position+Vector3(x,0,42.7),Vector3.BACK,"lens garden crystal",.95)
 			wall(q.position+Vector3(side*6+2.25,0,25),Vector3.RIGHT,"keeper bridge")
 			wall(q.position+Vector3(-side*5,0,39.25),Vector3.BACK,"middle bridge")
 			wall(q.position+Vector3(-side*17+2.25,0,49),Vector3.RIGHT,"guardian bridge")
@@ -202,8 +205,17 @@ func exercise(q: Node3D) -> void:
 		b.cooldown = 0
 		b._physics_process(.05)
 		check(b.warning_ring.visible and not b.charge.visible,"slag radius telegraph")
-		p.position.z -= 2
+		p.invulnerable = 0
+		p.blocking = false
 		var health: float = p.health
+		b._physics_process(1.4)
+		check(not b.warning_ring.visible and p.health<health,"slag wave hits inside radius")
+		b.volley = 3
+		b.cooldown = 0
+		b._physics_process(.05)
+		p.position.z -= 2
+		p.invulnerable = 0
+		health = p.health
 		b._physics_process(1.4)
 		check(not b.warning_ring.visible and p.health==health,"dodge slag wave")
 	b.receive_damage(35,p)

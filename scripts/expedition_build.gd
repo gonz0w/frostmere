@@ -185,8 +185,10 @@ func terraces() -> void:
 					var offset := Vector3(cos(angle)*5,sin(angle)*1.4,sin(angle)*5).rotated(Vector3.UP,ring*1.9)
 					b.add("window" if i%6==0 else "gold",center+offset+Vector3.UP*(6+ring),Vector3(.24,.24,.71),-angle+ring*1.9)
 			if index==1:
-				for i in range(9):
-					var at := center+Vector3(-5+i*1.2,0,5.7)
+				# Flank the 4.6 m bridge, leaving a clear lane past the west cache.
+				for x in [-3.1,3.4,4.6]:
+					var at := center+Vector3(x,0,5.7)
+					q.world.realms._add_collision(q,at+Vector3.UP*.65,Vector3(.54,1.3,.54))
 					for j in range(6): b.add("window" if j==5 else "cloth",at+Vector3.UP*(.22*j+.1),Vector3(.66-.08*j,.24,.66-.08*j))
 		else:
 			for i in range(6):
