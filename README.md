@@ -62,6 +62,17 @@ Build contributors can assemble Windows, Linux and macOS archives using the
 
 ## Development progress
 
+**Preparing for RC1 playtesting.** The [source playtest guide](docs/PLAYTEST.md)
+explains how to run the candidate with independent warrior, ranger and mage
+saves. See [the handoff](https://github.com/gonz0w/frostmere/issues/89) for
+the exact revision and verification limits. The earlier Windows ZIP remains
+a separate experimental build.
+
+[The latest encounter pass](https://github.com/gonz0w/frostmere/pull/88)
+adds Cairn Harts, Ironroot Scarabs and River Shrikes, six creature-specific
+finishing reactions and optional stairs to the crew quarters, Navigator’s Loft
+and Weigh House. Try the new routes in both cameras and check the local maps.
+
 **November 7, 2026 — Windows playtesting is open.** The first experimental Windows
 package includes both game and console launchers, licenses, build provenance and
 checksums. Export/package checks and automated CI passed; native Windows gameplay
@@ -76,8 +87,8 @@ Recent completed work:
 
 - **Accessibility preferences:** adjustable HUD/menu/dialogue and opening subtitle
   sizes, scrollable menus, reduced cosmetic effects and optional finisher fragments.
-  [Preferences and remaining qualification](docs/ACCESSIBILITY.md); final user and
-  display checks remain open in [#22](https://github.com/gonz0w/frostmere/issues/22).
+  [Preferences and remaining qualification](docs/ACCESSIBILITY.md); the
+  [playtest guide](docs/PLAYTEST.md) covers physical display and input checks.
 
 - **Save-folder migration:** copy-only migration to the Frostmere identity preserves
   old adventures and blocks saving after interrupted copies. Existing Frostmere

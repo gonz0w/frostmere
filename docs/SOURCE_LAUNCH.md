@@ -31,6 +31,9 @@ Normal play uses your existing saves, just like F5 in the Godot editor. The lega
 `Play Frostmere.command` and other macOS launchers remain available with their
 existing behavior; the Python entry point is the version-checked portable route.
 
+For human campaign tests with independent, persistent QA folders, follow
+[the playtest guide](PLAYTEST.md). Normal play and those tests use separate saves.
+
 For verification without normal character/atlas persistence:
 
 ```sh
