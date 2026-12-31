@@ -187,7 +187,7 @@ the user profile's access controls in place. The store spans checkouts on the
 same machine. It does not span fresh hosted workers. The normal sanitized
 diagnostics in `build/ci/` and the seven-day upload policy remain in effect.
 
-Each suite keeps three completed passes or failures per host OS and architecture.
+Each suite keeps two completed passes or failures per host OS and architecture.
 A wrong version, missing marker or detected engine error is a failure even at
 exit code zero. Failures stay held. Timeouts, start failures and interruptions
 also stay held and do not advance the window. Review `cycles.json` for source,
@@ -203,6 +203,24 @@ demand separately. Diagnostics over 8 MiB fail the check and retain a marked
 prefix. The estimate does not cap a process writing to scratch. The runner
 closes its temporary capture before publishing diagnostics. It rechecks its
 ledger and eligible log identities and hashes before any automatic removal.
+
+Before using an existing three-cycle store, coordinate all checkouts and
+obtain approval for an idle migration. From a Python session in
+the repository's tools directory, use the following commands.
+
+```python
+from run_headless import ROOT, history
+
+with history(ROOT, migrate=True) as book:
+    print("Verified retention window", book.policy['keep'])
+```
+
+Keep the printed previews and receipts. The normal runner refuses stale
+limits. Migration checks every surviving log under the existing lock,
+preserves reports and holds, then applies the two-cycle limit per group.
+A repeat reconciles completed groups. Stop on unknown entries, stale locks
+or incomplete writes. Do not reset the store or roll back to a runner that
+cannot read it.
 
 To protect a successful log, use `history(ROOT)` from `run_headless` in a
 Python context manager from `tools/`. Call the returned object's

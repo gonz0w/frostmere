@@ -120,6 +120,55 @@ class RetentionTests(unittest.TestCase):
                 patch.object(runner, 'check_commands', return_value=[('demo', ['--script', 'tests/demo.gd'], 'COMPLETE')]):
             return runner.main()
 
+    def old_store(self):
+        # Exercise the real writer with synthetic v1 limits in the fixture home.
+        from headless_logs import History, identity, save
+        self.store.mkdir(mode=0o700)
+        policy = dict(keep=3, budget_bytes=536870912, peak_bytes=33554432, reserve_bytes=1073741824)
+        state = dict(schema=1, directory=identity(self.store, True), policy=policy, reports=[])
+        save(self.store, state)
+        lock = self.store / 'active'
+        lock.mkdir(mode=0o700)
+        book = History(self.store, policy, state)
+        log = self.home / 'sample'
+        log.write_bytes(b'sample')
+        for name in ['alpha', 'beta']:
+            for code in (1, 0, 0, 0, 0, -15):
+                book.record(dict(name=name, passed=code == 0, interrupted=code < 0,
+                                 exit_code=code, timed_out=False), log, 'fixture', ['example'])
+        lock.rmdir()
+
+    def test_migrate_two_groups_once(self):
+        self.old_store()
+        before = self.read()
+        self.assertEqual(self.run_suite(), 1)
+        with runner.history(runner.ROOT, migrate=True) as book:
+            self.assertEqual(book.policy['keep'], 2)
+        after = self.read()
+        self.assertEqual([i for i, r in enumerate(after) if r['retired']], [1, 2, 7, 8])
+        for i in (0, 3, 4, 5, 6, 9, 10, 11):
+            self.assertEqual(after[i], before[i])
+            self.assertEqual((self.store / (after[i]['id']+'.log')).read_bytes(), b'sample')
+        with runner.history(runner.ROOT, migrate=True):
+            self.assertEqual(self.read(), after)
+        self.assertEqual(self.run_suite(), 0)
+
+    def test_migration_refuses_absence_lock_and_drift(self):
+        def migrate():
+            with runner.history(runner.ROOT, migrate=True):
+                self.fail('unexpected migration')
+        self.assertRaises((ValueError, FileNotFoundError), migrate)
+        self.assertFalse(self.store.exists())
+        self.old_store()
+        before = (self.store/'cycles.json').read_bytes()
+        lock = self.store / 'active'
+        lock.mkdir(mode=0o700)
+        self.assertRaises(FileExistsError, migrate)
+        lock.rmdir()
+        (self.store / (self.read()[-1]['id']+'.log')).write_bytes(b'edited')
+        self.assertRaises(ValueError, migrate)
+        self.assertEqual((self.store/'cycles.json').read_bytes(), before)
+
     def test_cli_rejects_wrong_version_and_holds_evidence(self):
         command = [sys.executable, '-B', spec.origin, '--godot', sys.executable,
                    '--logs', str(self.logs)]
@@ -145,9 +194,9 @@ class RetentionTests(unittest.TestCase):
             group = [r for r in rows if r['suite'] == name]
             self.assertTrue(group[0]['hold'])
             self.assertEqual(group[0]['exit_code'], 0)
-            self.assertEqual([r for r in group if not r['retired']], [group[0], *group[-3:]])
+            self.assertEqual([r for r in group if not r['retired']], [group[0], *group[-2:]])
             self.assertTrue(all(r['platform'] and r['arch'] for r in group))
-        self.assertEqual(len(list(self.store.glob('*.log'))), 8)
+        self.assertEqual(len(list(self.store.glob('*.log'))), 6)
         self.assertTrue(json.loads((self.logs/'results.json').read_text())['passed'])
 
     def test_timeout_holds_diagnostics_and_releases_storage(self):
@@ -188,7 +237,7 @@ class RetentionTests(unittest.TestCase):
         self.assertNotIn(str(self.home), text)
 
     def test_content_drift_and_unknown_files_block_removal(self):
-        for _ in range(3):
+        for _ in range(2):
             self.assertEqual(self.run_suite(), 0)
         first = self.read()[0]
         path = self.store / (first['id']+'.log')
