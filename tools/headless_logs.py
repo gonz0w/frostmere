@@ -48,13 +48,14 @@ def save(store, state):
     os.replace(pending, store / 'cycles.json')
 
 
-def load(store, policy):
+def load(store, policy, *, migrate=False):
     ledger = store / 'cycles.json'
     identity(ledger)
     packet = json.loads(ledger.read_bytes())
     state = packet['state']
     require(state['schema'] == 1 and packet['checksum'] == digest(encode(state))
-            and state['directory'] == identity(store, True) and state['policy'] == policy,
+            and state['directory'] == identity(store, True) and (state['policy'] == policy or
+                (migrate and state['policy'] == dict(policy, keep=3))),
             'ledger, store or policy changed')
     expected = {'cycles.json', 'active'}
     for report in state['reports']:
@@ -71,18 +72,18 @@ def load(store, policy):
 
 
 @contextmanager
-def history(root):
+def history(root, *, migrate=False):
     policy = tomllib.loads((root / 'retention.toml').read_text(encoding='utf-8'))
     require(policy.pop('runner', None) == 'tools/run_headless.py'
             and set(policy) == {'keep', 'budget_bytes', 'peak_bytes', 'reserve_bytes'}
             and all(type(n) is int and n > 0 for n in policy.values())
-            and policy['keep'] == 3 and 4096 <= policy['peak_bytes'] <= policy['budget_bytes'],
+            and policy['keep'] == 2 and 4096 <= policy['peak_bytes'] <= policy['budget_bytes'],
             'invalid headless retention policy')
     store = Path.home() / '.frostmere-headless-v1'
     require(store.is_absolute() and store == store.resolve() and '.git' not in store.parts
             and not any(os.path.lexists(p / '.git') for p in (store, *store.parents)),
             'use a physical home outside a checkout')
-    if not store.exists():
+    if not migrate and not store.exists():
         store.mkdir(mode=0o700)
         save(store, dict(schema=1, directory=identity(store, True), policy=policy, reports=[]))
     identity(store, True)
@@ -91,7 +92,25 @@ def history(root):
     lock.mkdir(mode=0o700)
     held = identity(lock, True)
     try:
-        yield History(store, policy, load(store, policy))
+        state = load(store, policy, migrate=migrate)
+        book = History(store, state['policy'], state)
+        if migrate:
+            book.preflight(store.parent)
+            groups = set()
+            for row in state['reports']:
+                group = tuple(row[k] for k in ('suite', 'platform', 'arch'))
+                require(all(isinstance(v, str) and v for v in group), 'invalid group')
+                groups.add(group)
+                if not row['retired']:
+                    path = store / (row['id']+'.log')
+                    require(digest(path.read_bytes()) == row['sha256'], 'changed log content')
+            book.check_state()
+            if state['policy'] != policy:
+                state['policy'] = book.policy = policy
+                save(store, state)
+            for suite, system, arch in sorted(groups):
+                book.retire(dict(suite=suite, platform=system, arch=arch))
+        yield book
     finally:
         require(identity(lock, True) == held, 'lock changed')
         lock.rmdir()

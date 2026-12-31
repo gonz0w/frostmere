@@ -24,7 +24,7 @@ working conversation become durable through a reviewed policy change. Routine
 implementation choices inside a selected issue are delegated. Unresolved policy
 conflicts stop only the work that depends on them.
 
-Agent Temper pin: `238c13edcbcc69809dd7de228c1ecc6a050dcf0c`. See
+Agent Temper pin: `e81d6eac1a8e7f0cb9be59300cf3a4756087197e`. See
 [provenance](.agent-temper/SOURCE.md). Only the
 [GitHub profile](.agent-temper/profiles/github.md) is selected. No strict-TDD,
 model-routing or other copied profile is implicitly selected. Local policy stays
@@ -40,7 +40,7 @@ storage bound and retention trigger in the owning issue. Preserve diagnostics,
 active work and recovery assets under existing authority.
 
 The owner approved [headless retention](https://github.com/gonz0w/frostmere/issues/80)
-for new runner-managed logs only. Keep three completed cycles per suite,
+for new runner-managed logs only. Keep two completed cycles per suite,
 host platform and architecture. Preserve compact reports, active work and
 all unresolved evidence independently of that count. After a fresh matching
 preview, the runner may retire only verified, unheld copies outside that
